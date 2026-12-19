@@ -1,0 +1,12 @@
+Variable,Type,Description,Unit,Expected Values,Analytical Role
+PO_ID,Identifier,Unique purchase order identifier,None,Unique ID,Record identification
+Supplier,Categorical,Supplier associated with the order,None,Supplier name,Supplier analysis
+Order_Date,Date,Date the order was placed,Date,Valid date,Lead-time calculation
+Delivery_Date,Date,Recorded delivery date,Date,Valid date or missing,Lead-time calculation
+Item_Category,Categorical,Category of purchased item,None,Item category,Subgroup analysis
+Order_Status,Categorical,Recorded fulfillment status,None,Order status,Analytical eligibility
+Quantity,Numerical,Ordered quantity,Units,Positive,Feature engineering
+Unit_Price,Numerical,Original unit price,Currency units,Positive,Commercial analysis
+Negotiated_Price,Numerical,Negotiated unit price,Currency units,Positive,Commercial analysis
+Defective_Units,Numerical,Recorded defective quantity,Units,0 to ordered quantity,Quality analysis
+Compliance,Categorical,Recorded compliance indicator,None,Yes / No,Governance

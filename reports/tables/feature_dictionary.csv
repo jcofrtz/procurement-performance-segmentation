@@ -1,0 +1,8 @@
+Feature,Definition,Unit,Purpose
+Lead_Time_Days,Delivery_Date - Order_Date,Days,Clustering
+Defect_Rate,Defective_Units / Quantity × 100,%,Clustering
+Savings_Percentage,(Unit_Price - Negotiated_Price) / Unit_Price × 100,%,Clustering
+Savings_Amount,(Unit_Price - Negotiated_Price) × Quantity,Currency units,Business interpretation
+Order_Value,Quantity × Negotiated_Price,Currency units,Business interpretation
+Defective_Unit_Value_Proxy,Defective_Units × Negotiated_Price,Currency units,Exposure assessment
+Compliance_Binary,Yes = 1; No = 0,Binary,Feature assessment and governance

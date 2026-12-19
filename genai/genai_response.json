@@ -1,0 +1,1318 @@
+{
+  "eda_summary": {
+    "narrative": "The dataset contains 777 unique purchase orders. Missing defect counts (136) and delivery dates (87) coexist with status inconsistencies. 320 orders (41.18% of all orders) have quality flags. Performance evaluation covers 457 orders (58.82% of all orders; 72.20% of delivered or partially delivered orders). The unevaluated population must not be treated as poor performers or assumed defect-free. Missingness and status contradictions warrant record reconciliation.",
+    "evidence_refs": [
+      "dataset_overview",
+      "missing_summary",
+      "data_quality_summary",
+      "eligibility_summary",
+      "final_project_scorecard"
+    ]
+  },
+  "data_dictionary": [
+    {
+      "variable": "PO_ID",
+      "explanation": "Unique purchase order identifier; role: Record identification. Unit: not applicable.",
+      "limitation": "Identifier, not a performance measure.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Supplier",
+      "explanation": "Supplier associated with the order; role: Supplier analysis. Unit: not applicable.",
+      "limitation": "Supplier identity is excluded from clustering; coverage differs.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Order_Date",
+      "explanation": "Date the order was placed; role: Lead-time calculation. Unit: Date.",
+      "limitation": "Requires a valid recorded delivery date for elapsed time.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Delivery_Date",
+      "explanation": "Recorded delivery date; role: Lead-time calculation. Unit: Date.",
+      "limitation": "Not a promised date or proof of full fulfillment.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Item_Category",
+      "explanation": "Category of purchased item; role: Subgroup analysis. Unit: not applicable.",
+      "limitation": "Used for subgroup analysis, not causal attribution.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Order_Status",
+      "explanation": "Recorded fulfillment status; role: Analytical eligibility. Unit: not applicable.",
+      "limitation": "Recorded status may conflict with other fields.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Quantity",
+      "explanation": "Ordered quantity; role: Feature engineering. Unit: Units.",
+      "limitation": "Ordered, not necessarily received quantity.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Unit_Price",
+      "explanation": "Original unit price; role: Commercial analysis. Unit: Currency units.",
+      "limitation": "Currency unspecified; not necessarily a market benchmark.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Negotiated_Price",
+      "explanation": "Negotiated unit price; role: Commercial analysis. Unit: Currency units.",
+      "limitation": "Currency unspecified; not proof of actual payment.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Defective_Units",
+      "explanation": "Recorded defective quantity; role: Quality analysis. Unit: Units.",
+      "limitation": "Missing is unknown, not zero.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Compliance",
+      "explanation": "Recorded compliance indicator; role: Governance. Unit: not applicable.",
+      "limitation": "Recorded indicator, not independent certification.",
+      "evidence_refs": [
+        "data_dictionary"
+      ]
+    },
+    {
+      "variable": "Lead_Time_Days",
+      "explanation": "Delivery_Date - Order_Date; unit: Days; purpose: Clustering.",
+      "limitation": "Elapsed time, not lateness.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Defect_Rate",
+      "explanation": "Defective_Units / Quantity × 100; unit: %; purpose: Clustering.",
+      "limitation": "Uses ordered quantity; missing counts are not zero.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Savings_Percentage",
+      "explanation": "(Unit_Price - Negotiated_Price) / Unit_Price × 100; unit: %; purpose: Clustering.",
+      "limitation": "Potential, not realized savings.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Savings_Amount",
+      "explanation": "(Unit_Price - Negotiated_Price) × Quantity; unit: Currency units; purpose: Business interpretation.",
+      "limitation": "Potential savings; sensitive to order size.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Order_Value",
+      "explanation": "Quantity × Negotiated_Price; unit: Currency units; purpose: Business interpretation.",
+      "limitation": "Negotiated order value, not verified expenditure.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Defective_Unit_Value_Proxy",
+      "explanation": "Defective_Units × Negotiated_Price; unit: Currency units; purpose: Exposure assessment.",
+      "limitation": "Exposure proxy, not actual financial loss.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    },
+    {
+      "variable": "Compliance_Binary",
+      "explanation": "Yes = 1; No = 0; unit: Binary; purpose: Feature assessment and governance.",
+      "limitation": "Excluded from final clustering; retain independent governance.",
+      "evidence_refs": [
+        "feature_dictionary",
+        "feature_selection"
+      ]
+    }
+  ],
+  "model_interpretation": {
+    "narrative": "RobustScaler with K-Means (8 clusters) was selected for its balance of separation and reference stability. Common-space silhouette is 0.3277, Davies–Bouldin 0.9280 and Calinski–Harabasz 228.13. Mean held-out silhouette is 0.3042 and reference ARI 0.9334; these indicate moderate separation and strong internal agreement, not predictive accuracy. Scaled compliance dominated the initial ablation, so the final model retains continuous lead time, defect rate and savings percentage. Defect rate contributes most to between-cluster separation. Final PCA retains 71.56% of variance in its visualization; the earlier preprocessing PCA is a distinct result. Delivered-only refitting broadly preserves assignments, and temporal tests are encouraging, but Beta and Delta holdouts show weaker transfer. The independent-permutation null mean exceeds the observed silhouette in the null experiment, despite favorable Gaussian and uniform comparisons. Assignment review is needed for ambiguous or distant observations. Supplier identity is not an input, yet defect variation is strongly supplier-associated and coverage differs; subgroup audits do not certify fairness.",
+    "evidence_refs": [
+      "final_project_scorecard",
+      "model_comparison",
+      "ablation_summary",
+      "feature_selection",
+      "feature_explanation",
+      "pca_summary",
+      "status_robustness",
+      "temporal_validation",
+      "supplier_holdout",
+      "null_reference_summary",
+      "assignment_summary",
+      "supplier_variation",
+      "bias_audit"
+    ]
+  },
+  "cluster_narratives": [
+    {
+      "cluster": 0,
+      "segment": "Commercial Improvement",
+      "narrative": "Contains 65 evaluated orders; mean lead time 4.75 days, mean defect rate 3.74%, and mean potential savings rate 4.70%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Review negotiated pricing while preserving relatively favorable quality and lead time. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 1,
+      "segment": "Quality and Lead-Time Improvement",
+      "narrative": "Contains 43 evaluated orders; mean lead time 15.35 days, mean defect rate 12.67%, and mean potential savings rate 11.49%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Investigate defects and elapsed-time bottlenecks while preserving commercial terms. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 2,
+      "segment": "Lead-Time Improvement",
+      "narrative": "Contains 68 evaluated orders; mean lead time 15.43 days, mean defect rate 3.32%, and mean potential savings rate 11.65%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Review scheduling and fulfillment processes while maintaining quality and commercial performance. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 3,
+      "segment": "Strong Operational Performance",
+      "narrative": "Contains 62 evaluated orders; mean lead time 5.40 days, mean defect rate 3.46%, and mean potential savings rate 11.65%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Maintain performance subject to independent governance checks. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 4,
+      "segment": "Quality and Commercial Improvement",
+      "narrative": "Contains 44 evaluated orders; mean lead time 6.25 days, mean defect rate 13.10%, and mean potential savings rate 4.36%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Investigate defects and review pricing opportunities. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 5,
+      "segment": "Multiple Performance Concerns",
+      "narrative": "Contains 45 evaluated orders; mean lead time 16.24 days, mean defect rate 11.92%, and mean potential savings rate 3.91%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Coordinate quality, elapsed-time and commercial improvement. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 6,
+      "segment": "Lead-Time and Commercial Improvement",
+      "narrative": "Contains 90 evaluated orders; mean lead time 14.00 days, mean defect rate 3.71%, and mean potential savings rate 4.20%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Review scheduling and negotiated pricing while maintaining quality. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    },
+    {
+      "cluster": 7,
+      "segment": "Quality Improvement",
+      "narrative": "Contains 40 evaluated orders; mean lead time 4.90 days, mean defect rate 11.88%, and mean potential savings rate 11.29%. Segment labels are relative to the evaluated portfolio, not contractual thresholds.",
+      "recommended_action": "Investigate defects while preserving favorable elapsed time and commercial terms. Honor all independent review flags.",
+      "evidence_refs": [
+        "cluster_profiles",
+        "assignment_by_cluster",
+        "feature_dictionary"
+      ]
+    }
+  ],
+  "supplier_narratives": [
+    {
+      "supplier": "Alpha_Inc",
+      "narrative": "Evaluated 77 orders, covering 65.81% of relevant orders. Mean lead time 10.66 days, defect rate 2.12%, potential savings rate 7.87%. Quality-concern share among evaluated orders is 0.00%; defective-value proxy is 92,138.25. Missing-performance sensitivity bounds among relevant orders are 0.00% to 34.19%, not confidence intervals. Across all supplier orders, 9 are non-compliant and 76 require at least one review.",
+      "recommended_action": "Improve record completeness; Review non-compliant orders; Monitor operational performance; complete all flagged reviews before human decisions.",
+      "evidence_refs": [
+        "supplier_decisions",
+        "supplier_summary",
+        "selection_bias",
+        "supplier_governance"
+      ]
+    },
+    {
+      "supplier": "Beta_Supplies",
+      "narrative": "Evaluated 97 orders, covering 78.86% of relevant orders. Mean lead time 10.96 days, defect rate 9.88%, potential savings rate 7.63%. Quality-concern share among evaluated orders is 91.75%; defective-value proxy is 529,714.79. Missing-performance sensitivity bounds among relevant orders are 72.36% to 93.50%, not confidence intervals. Across all supplier orders, 38 are non-compliant and 93 require at least one review.",
+      "recommended_action": "Targeted quality improvement; Review non-compliant orders; complete all flagged reviews before human decisions.",
+      "evidence_refs": [
+        "supplier_decisions",
+        "supplier_summary",
+        "selection_bias",
+        "supplier_governance"
+      ]
+    },
+    {
+      "supplier": "Delta_Logistics",
+      "narrative": "Evaluated 83 orders, covering 60.14% of relevant orders. Mean lead time 10.54 days, defect rate 14.65%, potential savings rate 7.35%. Quality-concern share among evaluated orders is 98.80%; defective-value proxy is 720,949.82. Missing-performance sensitivity bounds among relevant orders are 59.42% to 99.28%, not confidence intervals. Across all supplier orders, 67 are non-compliant and 120 require at least one review.",
+      "recommended_action": "Targeted quality improvement; Improve record completeness; Review non-compliant orders; complete all flagged reviews before human decisions.",
+      "evidence_refs": [
+        "supplier_decisions",
+        "supplier_summary",
+        "selection_bias",
+        "supplier_governance"
+      ]
+    },
+    {
+      "supplier": "Epsilon_Group",
+      "narrative": "Evaluated 101 orders, covering 75.37% of relevant orders. Mean lead time 10.40 days, defect rate 3.10%, potential savings rate 7.71%. Quality-concern share among evaluated orders is 0.99%; defective-value proxy is 186,593.07. Missing-performance sensitivity bounds among relevant orders are 0.75% to 25.37%, not confidence intervals. Across all supplier orders, 3 are non-compliant and 77 require at least one review.",
+      "recommended_action": "Review non-compliant orders; Monitor operational performance; complete all flagged reviews before human decisions.",
+      "evidence_refs": [
+        "supplier_decisions",
+        "supplier_summary",
+        "selection_bias",
+        "supplier_governance"
+      ]
+    },
+    {
+      "supplier": "Gamma_Co",
+      "narrative": "Evaluated 99 orders, covering 81.82% of relevant orders. Mean lead time 10.16 days, defect rate 5.03%, potential savings rate 7.85%. Quality-concern share among evaluated orders is 0.00%; defective-value proxy is 314,281.10. Missing-performance sensitivity bounds among relevant orders are 0.00% to 18.18%, not confidence intervals. Across all supplier orders, 20 are non-compliant and 67 require at least one review.",
+      "recommended_action": "Review non-compliant orders; Monitor operational performance; complete all flagged reviews before human decisions.",
+      "evidence_refs": [
+        "supplier_decisions",
+        "supplier_summary",
+        "selection_bias",
+        "supplier_governance"
+      ]
+    }
+  ],
+  "governance_recommendations": {
+    "narrative": "Independent compliance (137 orders), data-quality (318) and assignment (51) reviews overlap; 433 unique orders require review. Only 54 have unconditional maintenance disposition; favorable performance does not override compliance. At a nominal 30% review budget, direct observed defective-value ranking captures 68.67% of exposure versus 52.61% for cluster ranking. This is retrospective prioritization of observed exposure, not a prospective prediction test. A hypothetical 10% reduction in quality-concern defects corresponds to 2,329 units avoided and 123,181.09 in proxy reduction, not achieved benefits.",
+    "evidence_refs": [
+      "final_project_scorecard",
+      "review_summary",
+      "governance_summary",
+      "business_benchmark_30pct",
+      "improvement_scenarios"
+    ],
+    "recommendations": [
+      "Prioritize mandatory compliance reviews and preserve independent data and assignment flags.",
+      "Target Beta and Delta for human-reviewed quality improvement; improve record completeness, particularly for Delta and Alpha.",
+      "Use direct observed KPI ranking for exposure prioritization and clusters for differentiated diagnosis.",
+      "Reconcile missing records, validate on new data and track actual outcomes before operational adoption."
+    ]
+  },
+  "executive_summary": {
+    "narrative": "Procurement performance assessment is constrained by incomplete and inconsistent records. Of 777 orders, 457 were eligible for multidimensional clustering. Robust-scaled K-Means identifies differentiated quality, lead-time and commercial improvement opportunities. Quality-concern segments contain 172 orders (37.64% of evaluated orders) and account for 67.58% of recorded defective units and 66.81% of defective-value proxy within evaluated orders. Prioritize Beta and Delta for quality investigation, while addressing unequal coverage and mandatory compliance reviews. Direct observed exposure ranking is preferable for prioritizing exposure; clustering helps determine the appropriate intervention. The model has moderate separation and strong internal reference agreement, but supplier transfer and null-reference findings limit generalization. Financial proxies and hypothetical improvements are not realized benefits. Human reviewers retain decision authority.",
+    "evidence_refs": [
+      "final_project_scorecard",
+      "quality_exposure_summary",
+      "supplier_decisions",
+      "business_benchmark_30pct",
+      "supplier_holdout",
+      "null_reference_summary"
+    ]
+  },
+  "limitations": [
+    "Purchase orders are clustered first. Supplier assessments aggregate evaluated purchase-order results.",
+    "Unsupervised multidimensional performance diagnosis, not supervised risk prediction.",
+    "Observed elapsed time between order and delivery dates. Promised delivery dates are unavailable, so lead time is not lateness.",
+    "Recorded defective units divided by ordered quantity. Missing defect counts are not zero.",
+    "Negotiated price differences represent potential savings, not verified realized savings.",
+    "Recorded defective units multiplied by negotiated unit price. This is an exposure proxy, not verified financial loss.",
+    "Currency is unspecified. Do not assign a currency symbol or currency denomination.",
+    "Distinguish coverage across all original orders from conditional coverage among delivered and partially delivered orders.",
+    "Data-quality flagged orders, unevaluated orders, and orders requiring data review are distinct concepts even when counts coincide.",
+    "Partially delivered orders do not establish full fulfillment. Actual received quantity is unavailable.",
+    "Internal validation and assignment stability do not establish external validity, causal effects, or supervised predictive accuracy.",
+    "The permutation comparison does not establish that observed clustering structure exceeds all relevant null-reference structures.",
+    "Supplier-level conclusions are conditional on available evaluated records and must acknowledge selection bias and unequal coverage.",
+    "Supplier and item-category audits are subgroup and selection-bias assessments, not demographic fairness certification.",
+    "Compliance, data-quality, and assignment review requirements are independent safeguards. Favorable performance cannot override them.",
+    "Independent review categories may overlap. Do not sum them to estimate unique review orders.",
+    "Direct KPI ranking supports exposure prioritization. Clustering supports multidimensional diagnosis. Do not claim clustering outperforms direct ranking.",
+    "Hypothetical reductions are illustrative scenarios, not forecasts or achieved benefits.",
+    "All supplier decisions require human oversight. No autonomous supplier approval or rejection.",
+    "External validity and autonomous production deployment have not been established.",
+    "Use aggregate evidence only. Dataset redistribution permission remains unverified."
+  ],
+  "numeric_claims": [
+    {
+      "claim": "Original Purchase Orders: Result",
+      "value": 777,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Original Purchase Orders"
+    },
+    {
+      "claim": "Defective_Units: Missing Values",
+      "value": 136,
+      "unit": "orders",
+      "evidence_table": "missing_summary",
+      "evidence_column": "Missing Values",
+      "row_identifier": "Unnamed: 0=Defective_Units"
+    },
+    {
+      "claim": "Delivery_Date: Missing Values",
+      "value": 87,
+      "unit": "orders",
+      "evidence_table": "missing_summary",
+      "evidence_column": "Missing Values",
+      "row_identifier": "Unnamed: 0=Delivery_Date"
+    },
+    {
+      "claim": "Data-Quality Flagged Orders: Result",
+      "value": 320,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Data-Quality Flagged Orders"
+    },
+    {
+      "claim": "Data-Quality Flagged Orders (%): Result",
+      "value": 41.18,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Data-Quality Flagged Orders (%)"
+    },
+    {
+      "claim": "Performance-Evaluated Orders: Result",
+      "value": 457,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Performance-Evaluated Orders"
+    },
+    {
+      "claim": "Overall Performance Coverage (%): Result",
+      "value": 58.82,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Overall Performance Coverage (%)"
+    },
+    {
+      "claim": "Conditional Performance Coverage (%): Result",
+      "value": 72.2,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Conditional Performance Coverage (%)"
+    },
+    {
+      "claim": "Number of Clusters: Result",
+      "value": 8,
+      "unit": "clusters",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Number of Clusters"
+    },
+    {
+      "claim": "Common-Space Silhouette: Result",
+      "value": 0.3277,
+      "unit": "index",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Common-Space Silhouette"
+    },
+    {
+      "claim": "Common-Space Davies-Bouldin: Result",
+      "value": 0.928,
+      "unit": "index",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Common-Space Davies-Bouldin"
+    },
+    {
+      "claim": "Common-Space Calinski-Harabasz: Result",
+      "value": 228.13,
+      "unit": "index",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Common-Space Calinski-Harabasz"
+    },
+    {
+      "claim": "Mean Held-Out Silhouette: Result",
+      "value": 0.3042,
+      "unit": "index",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Mean Held-Out Silhouette"
+    },
+    {
+      "claim": "Mean Held-Out Reference ARI: Result",
+      "value": 0.9334,
+      "unit": "index",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Mean Held-Out Reference ARI"
+    },
+    {
+      "claim": "PCA Explained Variance (%): Result",
+      "value": 71.56,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=PCA Explained Variance (%)"
+    },
+    {
+      "claim": "0: Purchase_Orders",
+      "value": 65,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=0"
+    },
+    {
+      "claim": "0: Mean_Lead_Time",
+      "value": 4.75,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=0"
+    },
+    {
+      "claim": "0: Mean_Defect_Rate",
+      "value": 3.74,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=0"
+    },
+    {
+      "claim": "0: Mean_Savings_Pct",
+      "value": 4.7,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=0"
+    },
+    {
+      "claim": "1: Purchase_Orders",
+      "value": 43,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=1"
+    },
+    {
+      "claim": "1: Mean_Lead_Time",
+      "value": 15.35,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=1"
+    },
+    {
+      "claim": "1: Mean_Defect_Rate",
+      "value": 12.67,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=1"
+    },
+    {
+      "claim": "1: Mean_Savings_Pct",
+      "value": 11.49,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=1"
+    },
+    {
+      "claim": "2: Purchase_Orders",
+      "value": 68,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=2"
+    },
+    {
+      "claim": "2: Mean_Lead_Time",
+      "value": 15.43,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=2"
+    },
+    {
+      "claim": "2: Mean_Defect_Rate",
+      "value": 3.32,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=2"
+    },
+    {
+      "claim": "2: Mean_Savings_Pct",
+      "value": 11.65,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=2"
+    },
+    {
+      "claim": "3: Purchase_Orders",
+      "value": 62,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=3"
+    },
+    {
+      "claim": "3: Mean_Lead_Time",
+      "value": 5.4,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=3"
+    },
+    {
+      "claim": "3: Mean_Defect_Rate",
+      "value": 3.46,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=3"
+    },
+    {
+      "claim": "3: Mean_Savings_Pct",
+      "value": 11.65,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=3"
+    },
+    {
+      "claim": "4: Purchase_Orders",
+      "value": 44,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=4"
+    },
+    {
+      "claim": "4: Mean_Lead_Time",
+      "value": 6.25,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=4"
+    },
+    {
+      "claim": "4: Mean_Defect_Rate",
+      "value": 13.1,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=4"
+    },
+    {
+      "claim": "4: Mean_Savings_Pct",
+      "value": 4.36,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=4"
+    },
+    {
+      "claim": "5: Purchase_Orders",
+      "value": 45,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=5"
+    },
+    {
+      "claim": "5: Mean_Lead_Time",
+      "value": 16.24,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=5"
+    },
+    {
+      "claim": "5: Mean_Defect_Rate",
+      "value": 11.92,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=5"
+    },
+    {
+      "claim": "5: Mean_Savings_Pct",
+      "value": 3.91,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=5"
+    },
+    {
+      "claim": "6: Purchase_Orders",
+      "value": 90,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=6"
+    },
+    {
+      "claim": "6: Mean_Lead_Time",
+      "value": 14.0,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=6"
+    },
+    {
+      "claim": "6: Mean_Defect_Rate",
+      "value": 3.71,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=6"
+    },
+    {
+      "claim": "6: Mean_Savings_Pct",
+      "value": 4.2,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=6"
+    },
+    {
+      "claim": "7: Purchase_Orders",
+      "value": 40,
+      "unit": "orders",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Purchase_Orders",
+      "row_identifier": "Cluster=7"
+    },
+    {
+      "claim": "7: Mean_Lead_Time",
+      "value": 4.9,
+      "unit": "days",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Cluster=7"
+    },
+    {
+      "claim": "7: Mean_Defect_Rate",
+      "value": 11.88,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Cluster=7"
+    },
+    {
+      "claim": "7: Mean_Savings_Pct",
+      "value": 11.29,
+      "unit": "%",
+      "evidence_table": "cluster_profiles",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Cluster=7"
+    },
+    {
+      "claim": "Alpha_Inc: Evaluated_Orders",
+      "value": 77,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Evaluated_Orders",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Coverage (%)",
+      "value": 65.81,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Coverage (%)",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Mean_Lead_Time",
+      "value": 10.66,
+      "unit": "days",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Mean_Defect_Rate",
+      "value": 2.12,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Mean_Savings_Pct",
+      "value": 7.87,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Quality_Concern_Pct",
+      "value": 0.0,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Quality_Concern_Pct",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Defective_Value_Proxy",
+      "value": 92138.25,
+      "unit": "unspecified currency units",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Defective_Value_Proxy",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Lower_Bound_Pct",
+      "value": 0.0,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Lower_Bound_Pct",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Upper_Bound_Pct",
+      "value": 34.19,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Upper_Bound_Pct",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Non_Compliant_Orders",
+      "value": 9,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Non_Compliant_Orders",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Alpha_Inc: Any_Review_Orders",
+      "value": 76,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Any_Review_Orders",
+      "row_identifier": "Supplier=Alpha_Inc"
+    },
+    {
+      "claim": "Beta_Supplies: Evaluated_Orders",
+      "value": 97,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Evaluated_Orders",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Coverage (%)",
+      "value": 78.86,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Coverage (%)",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Mean_Lead_Time",
+      "value": 10.96,
+      "unit": "days",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Mean_Defect_Rate",
+      "value": 9.88,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Mean_Savings_Pct",
+      "value": 7.63,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Quality_Concern_Pct",
+      "value": 91.75,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Quality_Concern_Pct",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Defective_Value_Proxy",
+      "value": 529714.79,
+      "unit": "unspecified currency units",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Defective_Value_Proxy",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Lower_Bound_Pct",
+      "value": 72.36,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Lower_Bound_Pct",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Upper_Bound_Pct",
+      "value": 93.5,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Upper_Bound_Pct",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Non_Compliant_Orders",
+      "value": 38,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Non_Compliant_Orders",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Beta_Supplies: Any_Review_Orders",
+      "value": 93,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Any_Review_Orders",
+      "row_identifier": "Supplier=Beta_Supplies"
+    },
+    {
+      "claim": "Delta_Logistics: Evaluated_Orders",
+      "value": 83,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Evaluated_Orders",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Coverage (%)",
+      "value": 60.14,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Coverage (%)",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Mean_Lead_Time",
+      "value": 10.54,
+      "unit": "days",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Mean_Defect_Rate",
+      "value": 14.65,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Mean_Savings_Pct",
+      "value": 7.35,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Quality_Concern_Pct",
+      "value": 98.8,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Quality_Concern_Pct",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Defective_Value_Proxy",
+      "value": 720949.82,
+      "unit": "unspecified currency units",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Defective_Value_Proxy",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Lower_Bound_Pct",
+      "value": 59.42,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Lower_Bound_Pct",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Upper_Bound_Pct",
+      "value": 99.28,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Upper_Bound_Pct",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Non_Compliant_Orders",
+      "value": 67,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Non_Compliant_Orders",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Delta_Logistics: Any_Review_Orders",
+      "value": 120,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Any_Review_Orders",
+      "row_identifier": "Supplier=Delta_Logistics"
+    },
+    {
+      "claim": "Epsilon_Group: Evaluated_Orders",
+      "value": 101,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Evaluated_Orders",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Coverage (%)",
+      "value": 75.37,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Coverage (%)",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Mean_Lead_Time",
+      "value": 10.4,
+      "unit": "days",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Mean_Defect_Rate",
+      "value": 3.1,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Mean_Savings_Pct",
+      "value": 7.71,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Quality_Concern_Pct",
+      "value": 0.99,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Quality_Concern_Pct",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Defective_Value_Proxy",
+      "value": 186593.07,
+      "unit": "unspecified currency units",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Defective_Value_Proxy",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Lower_Bound_Pct",
+      "value": 0.75,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Lower_Bound_Pct",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Upper_Bound_Pct",
+      "value": 25.37,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Upper_Bound_Pct",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Non_Compliant_Orders",
+      "value": 3,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Non_Compliant_Orders",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Epsilon_Group: Any_Review_Orders",
+      "value": 77,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Any_Review_Orders",
+      "row_identifier": "Supplier=Epsilon_Group"
+    },
+    {
+      "claim": "Gamma_Co: Evaluated_Orders",
+      "value": 99,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Evaluated_Orders",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Coverage (%)",
+      "value": 81.82,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Coverage (%)",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Mean_Lead_Time",
+      "value": 10.16,
+      "unit": "days",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Lead_Time",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Mean_Defect_Rate",
+      "value": 5.03,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Defect_Rate",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Mean_Savings_Pct",
+      "value": 7.85,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Mean_Savings_Pct",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Quality_Concern_Pct",
+      "value": 0.0,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Quality_Concern_Pct",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Defective_Value_Proxy",
+      "value": 314281.1,
+      "unit": "unspecified currency units",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Defective_Value_Proxy",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Lower_Bound_Pct",
+      "value": 0.0,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Lower_Bound_Pct",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Upper_Bound_Pct",
+      "value": 18.18,
+      "unit": "%",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Upper_Bound_Pct",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Non_Compliant_Orders",
+      "value": 20,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Non_Compliant_Orders",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Gamma_Co: Any_Review_Orders",
+      "value": 67,
+      "unit": "orders",
+      "evidence_table": "supplier_decisions",
+      "evidence_column": "Any_Review_Orders",
+      "row_identifier": "Supplier=Gamma_Co"
+    },
+    {
+      "claim": "Mandatory Compliance Reviews: Result",
+      "value": 137,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Mandatory Compliance Reviews"
+    },
+    {
+      "claim": "Data-Quality Reviews: Result",
+      "value": 318,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Data-Quality Reviews"
+    },
+    {
+      "claim": "Assignment Reviews: Result",
+      "value": 51,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Assignment Reviews"
+    },
+    {
+      "claim": "Unique Orders Requiring Review: Result",
+      "value": 433,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Unique Orders Requiring Review"
+    },
+    {
+      "claim": "Unconditional Maintenance Orders: Result",
+      "value": 54,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Unconditional Maintenance Orders"
+    },
+    {
+      "claim": "Direct Defective Value: Review_Budget_Pct",
+      "value": 30.0,
+      "unit": "%",
+      "evidence_table": "business_benchmark_30pct",
+      "evidence_column": "Review_Budget_Pct",
+      "row_identifier": "Method=Direct Defective Value"
+    },
+    {
+      "claim": "Direct Defective Value: Mean_Exposure_Capture",
+      "value": 68.67,
+      "unit": "%",
+      "evidence_table": "business_benchmark_30pct",
+      "evidence_column": "Mean_Exposure_Capture",
+      "row_identifier": "Method=Direct Defective Value"
+    },
+    {
+      "claim": "Cluster Ranking: Mean_Exposure_Capture",
+      "value": 52.61,
+      "unit": "%",
+      "evidence_table": "business_benchmark_30pct",
+      "evidence_column": "Mean_Exposure_Capture",
+      "row_identifier": "Method=Cluster Ranking"
+    },
+    {
+      "claim": "10: Defect_Reduction_Pct",
+      "value": 10,
+      "unit": "%",
+      "evidence_table": "improvement_scenarios",
+      "evidence_column": "Defect_Reduction_Pct",
+      "row_identifier": "Defect_Reduction_Pct=10"
+    },
+    {
+      "claim": "10: Potential_Defective_Units_Avoided",
+      "value": 2329,
+      "unit": "units",
+      "evidence_table": "improvement_scenarios",
+      "evidence_column": "Potential_Defective_Units_Avoided",
+      "row_identifier": "Defect_Reduction_Pct=10"
+    },
+    {
+      "claim": "10: Potential_Value_Proxy_Reduction",
+      "value": 123181.09,
+      "unit": "unspecified currency units",
+      "evidence_table": "improvement_scenarios",
+      "evidence_column": "Potential_Value_Proxy_Reduction",
+      "row_identifier": "Defect_Reduction_Pct=10"
+    },
+    {
+      "claim": "Quality-Concern Orders: Result",
+      "value": 172,
+      "unit": "orders",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Quality-Concern Orders"
+    },
+    {
+      "claim": "Quality-Concern Orders (%): Result",
+      "value": 37.64,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Quality-Concern Orders (%)"
+    },
+    {
+      "claim": "Quality-Concern Defective Units (%): Result",
+      "value": 67.58,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Quality-Concern Defective Units (%)"
+    },
+    {
+      "claim": "Quality-Concern Defective Value Proxy (%): Result",
+      "value": 66.81,
+      "unit": "%",
+      "evidence_table": "final_project_scorecard",
+      "evidence_column": "Result",
+      "row_identifier": "Metric=Quality-Concern Defective Value Proxy (%)"
+    }
+  ]
+}

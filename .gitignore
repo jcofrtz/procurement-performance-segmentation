@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Capstone: local datasets and generated outputs
+**/Procurement KPI Analysis Dataset.csv
+data/raw/
+data/processed/
+**/simplified_notebook_outputs/
+**/final_notebook_outputs/
+**/genai_outputs/
+**/procurement_processed.csv
+**/procurement_evaluated.csv
+**/procurement_not_evaluated.csv
+**/procurement_review_queue.csv
+**/procurement_assignment_review.csv
+**/procurement_compliance_review.csv
+**/procurement_data_quality_review.csv
+.ipynb_checkpoints/
+.env
+.env.*
+*.pem

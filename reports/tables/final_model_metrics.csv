@@ -1,0 +1,3 @@
+Evaluation_Space,Clusters,Silhouette,Davies_Bouldin,Calinski_Harabasz,Coverage,Noise,Min_Cluster_Size,Max_Cluster_Size
+Native Robust,8,0.32660210022499625,0.9590831412267253,228.90945323584612,1.0,0,40,90
+Common Standardized,8,0.3276653491382582,0.9279881006985666,228.13207797415507,1.0,0,40,90

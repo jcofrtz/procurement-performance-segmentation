@@ -1,0 +1,5 @@
+Order_Status,Total_Orders,Eligible_Orders,Excluded_Orders,Coverage (%)
+Cancelled,63,0,63,0.0
+Delivered,560,401,159,71.60714285714286
+Partially Delivered,73,56,17,76.71232876712328
+Pending,81,0,81,0.0

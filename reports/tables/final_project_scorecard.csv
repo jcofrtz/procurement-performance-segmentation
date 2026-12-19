@@ -1,0 +1,30 @@
+Metric,Result
+Original Purchase Orders,777
+Data-Quality Flagged Orders,320
+Data-Quality Flagged Orders (%),41.184041184041185
+Performance-Evaluated Orders,457
+Performance-Not-Evaluated Orders,320
+Overall Performance Coverage (%),58.815958815958815
+Conditional Performance Coverage (%),72.1958925750395
+Selected Model,Robust KMeans k=8
+Number of Clusters,8
+Common-Space Silhouette,0.3276653491382582
+Native-Space Silhouette,0.32660210022499625
+Common-Space Davies-Bouldin,0.9279881006985666
+Common-Space Calinski-Harabasz,228.13207797415507
+Mean Held-Out Silhouette,0.304150224598365
+Mean Training-Reference ARI,0.9312528283926369
+Mean Held-Out Reference ARI,0.933350398025634
+PCA Explained Variance (%),71.55902955030058
+Quality-Concern Orders,172
+Quality-Concern Orders (%),37.63676148796499
+Quality-Concern Defective Units (%),67.5836452801718
+Quality-Concern Defective Value Proxy (%),66.81272641336754
+Mandatory Compliance Reviews,137
+Data-Quality Reviews,318
+Assignment Reviews,51
+Unique Orders Requiring Review,433
+Unconditional Maintenance Orders,54
+Compliance-Overridden Maintenance Orders,4
+Cluster Ranking Exposure Capture at 30% Budget,52.60795919576594
+Direct Value Ranking Exposure Capture at 30% Budget,68.66784308742801

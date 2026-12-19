@@ -1,0 +1,2084 @@
+{
+  "project_title": "Procurement Performance Segmentation and Data Quality Analysis",
+  "evidence_version": "1.0",
+  "analytical_baseline": "Simplified Final Capstone Project",
+  "source_dataset_sha256": "bf9a529c52cd7de254994a55d087f865d3aefc0ba66790e8ee43a26e7beb6e9c",
+  "analytical_manifest_sha256": "c2454e6d5ec3e66f6a2f1d2306e08bbdb08703328b2b692308e1deb7c84c85aa",
+  "validation_status": {
+    "verified_manifest_artifacts": 63,
+    "permanent_checks_passed": 10,
+    "fresh_kernel_audit": "Previously accepted SFN.7 audit: 59 of 59 checks passed."
+  },
+  "interpretation_rules": {
+    "analysis_unit": "Purchase orders are clustered first. Supplier assessments aggregate evaluated purchase-order results.",
+    "model_role": "Unsupervised multidimensional performance diagnosis, not supervised risk prediction.",
+    "lead_time": "Observed elapsed time between order and delivery dates. Promised delivery dates are unavailable, so lead time is not lateness.",
+    "defect_rate": "Recorded defective units divided by ordered quantity. Missing defect counts are not zero.",
+    "savings": "Negotiated price differences represent potential savings, not verified realized savings.",
+    "defective_value_proxy": "Recorded defective units multiplied by negotiated unit price. This is an exposure proxy, not verified financial loss.",
+    "currency": "Currency is unspecified. Do not assign a currency symbol or currency denomination.",
+    "performance_coverage": "Distinguish coverage across all original orders from conditional coverage among delivered and partially delivered orders.",
+    "data_quality": "Data-quality flagged orders, unevaluated orders, and orders requiring data review are distinct concepts even when counts coincide.",
+    "partial_delivery": "Partially delivered orders do not establish full fulfillment. Actual received quantity is unavailable.",
+    "model_validation": "Internal validation and assignment stability do not establish external validity, causal effects, or supervised predictive accuracy.",
+    "null_reference": "The permutation comparison does not establish that observed clustering structure exceeds all relevant null-reference structures.",
+    "supplier_assessment": "Supplier-level conclusions are conditional on available evaluated records and must acknowledge selection bias and unequal coverage.",
+    "fairness": "Supplier and item-category audits are subgroup and selection-bias assessments, not demographic fairness certification.",
+    "governance": "Compliance, data-quality, and assignment review requirements are independent safeguards. Favorable performance cannot override them.",
+    "review_overlap": "Independent review categories may overlap. Do not sum them to estimate unique review orders.",
+    "benchmarking": "Direct KPI ranking supports exposure prioritization. Clustering supports multidimensional diagnosis. Do not claim clustering outperforms direct ranking.",
+    "improvement_scenarios": "Hypothetical reductions are illustrative scenarios, not forecasts or achieved benefits.",
+    "human_oversight": "All supplier decisions require human oversight. No autonomous supplier approval or rejection.",
+    "deployment": "External validity and autonomous production deployment have not been established.",
+    "privacy_and_publication": "Use aggregate evidence only. Dataset redistribution permission remains unverified."
+  },
+  "evidence_tables": {
+    "data_understanding": {
+      "dataset_overview": [
+        {
+          "Metric": "Purchase Orders",
+          "Value": 777
+        },
+        {
+          "Metric": "Variables",
+          "Value": 11
+        },
+        {
+          "Metric": "Unique Purchase Orders",
+          "Value": 777
+        },
+        {
+          "Metric": "Suppliers",
+          "Value": 5
+        },
+        {
+          "Metric": "Item Categories",
+          "Value": 5
+        },
+        {
+          "Metric": "Duplicate PO IDs",
+          "Value": 0
+        },
+        {
+          "Metric": "Records with Missing Values",
+          "Value": 208
+        }
+      ],
+      "data_dictionary": [
+        {
+          "Variable": "PO_ID",
+          "Type": "Identifier",
+          "Description": "Unique purchase order identifier",
+          "Unit": null,
+          "Expected Values": "Unique ID",
+          "Analytical Role": "Record identification"
+        },
+        {
+          "Variable": "Supplier",
+          "Type": "Categorical",
+          "Description": "Supplier associated with the order",
+          "Unit": null,
+          "Expected Values": "Supplier name",
+          "Analytical Role": "Supplier analysis"
+        },
+        {
+          "Variable": "Order_Date",
+          "Type": "Date",
+          "Description": "Date the order was placed",
+          "Unit": "Date",
+          "Expected Values": "Valid date",
+          "Analytical Role": "Lead-time calculation"
+        },
+        {
+          "Variable": "Delivery_Date",
+          "Type": "Date",
+          "Description": "Recorded delivery date",
+          "Unit": "Date",
+          "Expected Values": "Valid date or missing",
+          "Analytical Role": "Lead-time calculation"
+        },
+        {
+          "Variable": "Item_Category",
+          "Type": "Categorical",
+          "Description": "Category of purchased item",
+          "Unit": null,
+          "Expected Values": "Item category",
+          "Analytical Role": "Subgroup analysis"
+        },
+        {
+          "Variable": "Order_Status",
+          "Type": "Categorical",
+          "Description": "Recorded fulfillment status",
+          "Unit": null,
+          "Expected Values": "Order status",
+          "Analytical Role": "Analytical eligibility"
+        },
+        {
+          "Variable": "Quantity",
+          "Type": "Numerical",
+          "Description": "Ordered quantity",
+          "Unit": "Units",
+          "Expected Values": "Positive",
+          "Analytical Role": "Feature engineering"
+        },
+        {
+          "Variable": "Unit_Price",
+          "Type": "Numerical",
+          "Description": "Original unit price",
+          "Unit": "Currency units",
+          "Expected Values": "Positive",
+          "Analytical Role": "Commercial analysis"
+        },
+        {
+          "Variable": "Negotiated_Price",
+          "Type": "Numerical",
+          "Description": "Negotiated unit price",
+          "Unit": "Currency units",
+          "Expected Values": "Positive",
+          "Analytical Role": "Commercial analysis"
+        },
+        {
+          "Variable": "Defective_Units",
+          "Type": "Numerical",
+          "Description": "Recorded defective quantity",
+          "Unit": "Units",
+          "Expected Values": "0 to ordered quantity",
+          "Analytical Role": "Quality analysis"
+        },
+        {
+          "Variable": "Compliance",
+          "Type": "Categorical",
+          "Description": "Recorded compliance indicator",
+          "Unit": null,
+          "Expected Values": "Yes / No",
+          "Analytical Role": "Governance"
+        }
+      ],
+      "missing_summary": [
+        {
+          "Unnamed: 0": "PO_ID",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 777
+        },
+        {
+          "Unnamed: 0": "Supplier",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 5
+        },
+        {
+          "Unnamed: 0": "Order_Date",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 476
+        },
+        {
+          "Unnamed: 0": "Delivery_Date",
+          "Data Type": "object",
+          "Missing Values": 87,
+          "Missing (%)": 11.196911196911197,
+          "Unique Values": 449
+        },
+        {
+          "Unnamed: 0": "Item_Category",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 5
+        },
+        {
+          "Unnamed: 0": "Order_Status",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 4
+        },
+        {
+          "Unnamed: 0": "Quantity",
+          "Data Type": "int64",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 623
+        },
+        {
+          "Unnamed: 0": "Unit_Price",
+          "Data Type": "float64",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 747
+        },
+        {
+          "Unnamed: 0": "Negotiated_Price",
+          "Data Type": "float64",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 752
+        },
+        {
+          "Unnamed: 0": "Defective_Units",
+          "Data Type": "float64",
+          "Missing Values": 136,
+          "Missing (%)": 17.503217503217503,
+          "Unique Values": 202
+        },
+        {
+          "Unnamed: 0": "Compliance",
+          "Data Type": "object",
+          "Missing Values": 0,
+          "Missing (%)": 0.0,
+          "Unique Values": 2
+        }
+      ],
+      "outlier_summary": [
+        {
+          "Variable": "Quantity",
+          "Lower Bound": -784.5,
+          "Upper Bound": 2947.5,
+          "Potential Outliers": 6,
+          "Outliers (%)": 0.772200772200772
+        },
+        {
+          "Variable": "Unit_Price",
+          "Lower Bound": -41.46999999999999,
+          "Upper Bound": 157.89,
+          "Potential Outliers": 0,
+          "Outliers (%)": 0.0
+        },
+        {
+          "Variable": "Negotiated_Price",
+          "Lower Bound": -38.67499999999999,
+          "Upper Bound": 145.685,
+          "Potential Outliers": 0,
+          "Outliers (%)": 0.0
+        },
+        {
+          "Variable": "Defective_Units",
+          "Lower Bound": -85.0,
+          "Upper Bound": 211.0,
+          "Potential Outliers": 40,
+          "Outliers (%)": 6.240249609984399
+        }
+      ],
+      "data_quality_summary": [
+        {
+          "Unnamed: 0": "Missing_Defective_Units",
+          "Flagged Records": 136,
+          "Percentage (%)": 17.503217503217503
+        },
+        {
+          "Unnamed: 0": "Delivered_Without_Defect_Count",
+          "Flagged Records": 102,
+          "Percentage (%)": 13.127413127413126
+        },
+        {
+          "Unnamed: 0": "Missing_Delivery_Date",
+          "Flagged Records": 87,
+          "Percentage (%)": 11.196911196911197
+        },
+        {
+          "Unnamed: 0": "Pending_With_Delivery_Date",
+          "Flagged Records": 75,
+          "Percentage (%)": 9.652509652509652
+        },
+        {
+          "Unnamed: 0": "Pending_With_Defect_Count",
+          "Flagged Records": 69,
+          "Percentage (%)": 8.880308880308881
+        },
+        {
+          "Unnamed: 0": "Delivered_Without_Date",
+          "Flagged Records": 68,
+          "Percentage (%)": 8.751608751608751
+        },
+        {
+          "Unnamed: 0": "Cancelled_With_Delivery_Date",
+          "Flagged Records": 55,
+          "Percentage (%)": 7.078507078507079
+        },
+        {
+          "Unnamed: 0": "Cancelled_With_Defect_Count",
+          "Flagged Records": 54,
+          "Percentage (%)": 6.94980694980695
+        },
+        {
+          "Unnamed: 0": "Negative_Lead_Time",
+          "Flagged Records": 1,
+          "Percentage (%)": 0.128700128700129
+        },
+        {
+          "Unnamed: 0": "Invalid_Defective_Units",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        },
+        {
+          "Unnamed: 0": "Duplicate_PO_ID",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        },
+        {
+          "Unnamed: 0": "Missing_Order_Date",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        },
+        {
+          "Unnamed: 0": "Invalid_Price",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        },
+        {
+          "Unnamed: 0": "Invalid_Quantity",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        },
+        {
+          "Unnamed: 0": "Invalid_Compliance",
+          "Flagged Records": 0,
+          "Percentage (%)": 0.0
+        }
+      ],
+      "eligibility_summary": [
+        {
+          "Order_Status": "Cancelled",
+          "Total_Orders": 63,
+          "Eligible_Orders": 0,
+          "Excluded_Orders": 63,
+          "Coverage (%)": 0.0
+        },
+        {
+          "Order_Status": "Delivered",
+          "Total_Orders": 560,
+          "Eligible_Orders": 401,
+          "Excluded_Orders": 159,
+          "Coverage (%)": 71.60714285714286
+        },
+        {
+          "Order_Status": "Partially Delivered",
+          "Total_Orders": 73,
+          "Eligible_Orders": 56,
+          "Excluded_Orders": 17,
+          "Coverage (%)": 76.71232876712328
+        },
+        {
+          "Order_Status": "Pending",
+          "Total_Orders": 81,
+          "Eligible_Orders": 0,
+          "Excluded_Orders": 81,
+          "Coverage (%)": 0.0
+        }
+      ],
+      "feature_dictionary": [
+        {
+          "Feature": "Lead_Time_Days",
+          "Definition": "Delivery_Date - Order_Date",
+          "Unit": "Days",
+          "Purpose": "Clustering"
+        },
+        {
+          "Feature": "Defect_Rate",
+          "Definition": "Defective_Units / Quantity × 100",
+          "Unit": "%",
+          "Purpose": "Clustering"
+        },
+        {
+          "Feature": "Savings_Percentage",
+          "Definition": "(Unit_Price - Negotiated_Price) / Unit_Price × 100",
+          "Unit": "%",
+          "Purpose": "Clustering"
+        },
+        {
+          "Feature": "Savings_Amount",
+          "Definition": "(Unit_Price - Negotiated_Price) × Quantity",
+          "Unit": "Currency units",
+          "Purpose": "Business interpretation"
+        },
+        {
+          "Feature": "Order_Value",
+          "Definition": "Quantity × Negotiated_Price",
+          "Unit": "Currency units",
+          "Purpose": "Business interpretation"
+        },
+        {
+          "Feature": "Defective_Unit_Value_Proxy",
+          "Definition": "Defective_Units × Negotiated_Price",
+          "Unit": "Currency units",
+          "Purpose": "Exposure assessment"
+        },
+        {
+          "Feature": "Compliance_Binary",
+          "Definition": "Yes = 1; No = 0",
+          "Unit": "Binary",
+          "Purpose": "Feature assessment and governance"
+        }
+      ],
+      "supplier_coverage": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Relevant_Orders": 117,
+          "Evaluated_Orders": 77,
+          "Coverage (%)": 65.8119658119658
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Relevant_Orders": 123,
+          "Evaluated_Orders": 97,
+          "Coverage (%)": 78.86178861788618
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Relevant_Orders": 138,
+          "Evaluated_Orders": 83,
+          "Coverage (%)": 60.14492753623188
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Relevant_Orders": 134,
+          "Evaluated_Orders": 101,
+          "Coverage (%)": 75.3731343283582
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Relevant_Orders": 121,
+          "Evaluated_Orders": 99,
+          "Coverage (%)": 81.81818181818183
+        }
+      ]
+    },
+    "model_evaluation": {
+      "feature_selection": [
+        {
+          "Feature": "Lead_Time_Days",
+          "Decision": "Retain",
+          "Rationale": "Delivery performance"
+        },
+        {
+          "Feature": "Defect_Rate",
+          "Decision": "Retain",
+          "Rationale": "Product quality performance"
+        },
+        {
+          "Feature": "Savings_Percentage",
+          "Decision": "Retain",
+          "Rationale": "Commercial performance"
+        },
+        {
+          "Feature": "Compliance_Binary",
+          "Decision": "Evaluate",
+          "Rationale": "Baseline ablation and independent governance"
+        },
+        {
+          "Feature": "Order_Value",
+          "Decision": "Exclude",
+          "Rationale": "Business exposure rather than performance"
+        },
+        {
+          "Feature": "Savings_Amount",
+          "Decision": "Exclude",
+          "Rationale": "Affected by order size"
+        },
+        {
+          "Feature": "Defective_Unit_Value_Proxy",
+          "Decision": "Exclude",
+          "Rationale": "Business exposure assessment"
+        },
+        {
+          "Feature": "Supplier",
+          "Decision": "Exclude",
+          "Rationale": "Avoid direct supplier-driven segmentation"
+        },
+        {
+          "Feature": "Item_Category",
+          "Decision": "Exclude",
+          "Rationale": "Retain for subgroup auditing"
+        },
+        {
+          "Feature": "PO_ID",
+          "Decision": "Exclude",
+          "Rationale": "Record identifier"
+        }
+      ],
+      "feature_assessment": [
+        {
+          "Unnamed: 0": "Lead_Time_Days",
+          "Variance": 32.08696111175092,
+          "Missing (%)": 0.0,
+          "Unique Values": 20
+        },
+        {
+          "Unnamed: 0": "Defect_Rate",
+          "Variance": 22.61793805000633,
+          "Missing (%)": 0.0,
+          "Unique Values": 450
+        },
+        {
+          "Unnamed: 0": "Savings_Percentage",
+          "Variance": 17.026099886540266,
+          "Missing (%)": 0.0,
+          "Unique Values": 457
+        },
+        {
+          "Unnamed: 0": "Compliance_Binary",
+          "Variance": 0.136003301470306,
+          "Missing (%)": 0.0,
+          "Unique Values": 2
+        }
+      ],
+      "hopkins_results": [
+        {
+          "Hopkins Statistic": 0.486365303098313
+        },
+        {
+          "Hopkins Statistic": 0.508836509272367
+        },
+        {
+          "Hopkins Statistic": 0.516451330570524
+        },
+        {
+          "Hopkins Statistic": 0.52227269051678
+        },
+        {
+          "Hopkins Statistic": 0.558885133368983
+        },
+        {
+          "Hopkins Statistic": 0.559134238538088
+        },
+        {
+          "Hopkins Statistic": 0.507319868865264
+        },
+        {
+          "Hopkins Statistic": 0.558450627118196
+        },
+        {
+          "Hopkins Statistic": 0.527765851081877
+        },
+        {
+          "Hopkins Statistic": 0.543108251330952
+        },
+        {
+          "Hopkins Statistic": 0.53267598304954
+        },
+        {
+          "Hopkins Statistic": 0.534572468585189
+        },
+        {
+          "Hopkins Statistic": 0.570567282738689
+        },
+        {
+          "Hopkins Statistic": 0.514233727652985
+        },
+        {
+          "Hopkins Statistic": 0.563879743957388
+        },
+        {
+          "Hopkins Statistic": 0.515743939484202
+        },
+        {
+          "Hopkins Statistic": 0.527125457444906
+        },
+        {
+          "Hopkins Statistic": 0.560714332015438
+        },
+        {
+          "Hopkins Statistic": 0.537990437371549
+        },
+        {
+          "Hopkins Statistic": 0.506503433533227
+        },
+        {
+          "Hopkins Statistic": 0.513170997563672
+        },
+        {
+          "Hopkins Statistic": 0.554229380451095
+        },
+        {
+          "Hopkins Statistic": 0.536808947927482
+        },
+        {
+          "Hopkins Statistic": 0.545878019167848
+        },
+        {
+          "Hopkins Statistic": 0.506317532980785
+        },
+        {
+          "Hopkins Statistic": 0.542840142211487
+        },
+        {
+          "Hopkins Statistic": 0.515952064998177
+        },
+        {
+          "Hopkins Statistic": 0.509013749818624
+        },
+        {
+          "Hopkins Statistic": 0.53955989300552
+        },
+        {
+          "Hopkins Statistic": 0.539287378222267
+        }
+      ],
+      "pca_summary": [
+        {
+          "Component": "PC1",
+          "Explained Variance (%)": 35.668102293595624,
+          "Cumulative Variance (%)": 35.668102293595624
+        },
+        {
+          "Component": "PC2",
+          "Explained Variance (%)": 32.48297136885875,
+          "Cumulative Variance (%)": 68.15107366245438
+        },
+        {
+          "Component": "PC3",
+          "Explained Variance (%)": 31.84892633754562,
+          "Cumulative Variance (%)": 100.0
+        }
+      ],
+      "ablation_summary": [
+        {
+          "Configuration": "A - All Scaled",
+          "Model": "K-Means",
+          "Parameters": "k=2",
+          "Clusters": 2,
+          "Silhouette": 0.391061456526151,
+          "Davies_Bouldin": 1.16292274679148,
+          "Calinski_Harabasz": 171.52817756906833,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 74,
+          "Max_Cluster_Size": 383,
+          "ARI_vs_Compliance": 1.0,
+          "Eligible_Model": true
+        },
+        {
+          "Configuration": "B - Continuous Only",
+          "Model": "K-Means",
+          "Parameters": "k=5",
+          "Clusters": 5,
+          "Silhouette": 0.310509893253626,
+          "Davies_Bouldin": 1.025683899621167,
+          "Calinski_Harabasz": 205.21345945016068,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 68,
+          "Max_Cluster_Size": 134,
+          "ARI_vs_Compliance": 0.019211766672332,
+          "Eligible_Model": true
+        },
+        {
+          "Configuration": "C - Compliance Unscaled",
+          "Model": "K-Means",
+          "Parameters": "k=6",
+          "Clusters": 6,
+          "Silhouette": 0.290818877997028,
+          "Davies_Bouldin": 1.048234637590435,
+          "Calinski_Harabasz": 187.8567956172076,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 66,
+          "Max_Cluster_Size": 93,
+          "ARI_vs_Compliance": 0.018875787346707,
+          "Eligible_Model": true
+        }
+      ],
+      "model_comparison": [
+        {
+          "Unnamed: 0": 2,
+          "Candidate": "Robust KMeans k=8",
+          "Model": "K-Means",
+          "Scaler": "Robust",
+          "BIC": null,
+          "Clusters": 8,
+          "Silhouette": 0.327665349138258,
+          "Davies_Bouldin": 0.927988100698567,
+          "Calinski_Harabasz": 228.13207797415507,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 40,
+          "Max_Cluster_Size": 90,
+          "Mean_Train_Silhouette": 0.330120252092216,
+          "Mean_Test_Silhouette": 0.304150224598365,
+          "Std_Test_Silhouette": 0.025244249336777,
+          "Mean_Train_Stability_ARI": 0.931252828392637,
+          "Mean_Test_Reference_ARI": 0.933350398025634
+        },
+        {
+          "Unnamed: 0": 1,
+          "Candidate": "Standard KMeans k=7",
+          "Model": "K-Means",
+          "Scaler": "Standard",
+          "BIC": null,
+          "Clusters": 7,
+          "Silhouette": 0.325370047003992,
+          "Davies_Bouldin": 0.908949172164254,
+          "Calinski_Harabasz": 228.27562438011552,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 50,
+          "Max_Cluster_Size": 91,
+          "Mean_Train_Silhouette": 0.328065480716375,
+          "Mean_Test_Silhouette": 0.301942405016004,
+          "Std_Test_Silhouette": 0.023713997743241,
+          "Mean_Train_Stability_ARI": 0.911431393648725,
+          "Mean_Test_Reference_ARI": 0.915676554383858
+        },
+        {
+          "Unnamed: 0": 4,
+          "Candidate": "Optimized KPI Rules",
+          "Model": "KPI Rules",
+          "Scaler": null,
+          "BIC": null,
+          "Clusters": 8,
+          "Silhouette": 0.315299046136049,
+          "Davies_Bouldin": 0.951425896261676,
+          "Calinski_Harabasz": 218.1831289382484,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 37,
+          "Max_Cluster_Size": 81,
+          "Mean_Train_Silhouette": 0.314393844503058,
+          "Mean_Test_Silhouette": 0.298651761356258,
+          "Std_Test_Silhouette": 0.028890410762137,
+          "Mean_Train_Stability_ARI": 0.889149558446622,
+          "Mean_Test_Reference_ARI": 0.878425480224448
+        },
+        {
+          "Unnamed: 0": 0,
+          "Candidate": "Standard KMeans k=5",
+          "Model": "K-Means",
+          "Scaler": "Standard",
+          "BIC": null,
+          "Clusters": 5,
+          "Silhouette": 0.310509893253626,
+          "Davies_Bouldin": 1.025683899621167,
+          "Calinski_Harabasz": 205.21345945016068,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 68,
+          "Max_Cluster_Size": 134,
+          "Mean_Train_Silhouette": 0.310393764042288,
+          "Mean_Test_Silhouette": 0.277031390384728,
+          "Std_Test_Silhouette": 0.02805604273252,
+          "Mean_Train_Stability_ARI": 0.812755376534094,
+          "Mean_Test_Reference_ARI": 0.799533092001286
+        },
+        {
+          "Unnamed: 0": 3,
+          "Candidate": "Median KPI Rules",
+          "Model": "KPI Rules",
+          "Scaler": null,
+          "BIC": null,
+          "Clusters": 8,
+          "Silhouette": 0.240076120876268,
+          "Davies_Bouldin": 1.085162437742986,
+          "Calinski_Harabasz": 173.332167783565,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 48,
+          "Max_Cluster_Size": 71,
+          "Mean_Train_Silhouette": 0.241857692642992,
+          "Mean_Test_Silhouette": 0.224083312309647,
+          "Std_Test_Silhouette": 0.038331595998948,
+          "Mean_Train_Stability_ARI": 0.952042447073198,
+          "Mean_Test_Reference_ARI": 0.943838264505743
+        }
+      ],
+      "final_model_metrics": [
+        {
+          "Evaluation_Space": "Native Robust",
+          "Clusters": 8,
+          "Silhouette": 0.326602100224996,
+          "Davies_Bouldin": 0.959083141226725,
+          "Calinski_Harabasz": 228.9094532358461,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 40,
+          "Max_Cluster_Size": 90
+        },
+        {
+          "Evaluation_Space": "Common Standardized",
+          "Clusters": 8,
+          "Silhouette": 0.327665349138258,
+          "Davies_Bouldin": 0.927988100698567,
+          "Calinski_Harabasz": 228.13207797415507,
+          "Coverage": 1.0,
+          "Noise": 0,
+          "Min_Cluster_Size": 40,
+          "Max_Cluster_Size": 90
+        }
+      ],
+      "final_centroids": [
+        {
+          "Lead_Time_Days": 4.753846153846155,
+          "Defect_Rate": 3.741868548776058,
+          "Savings_Percentage": 4.700841390576315
+        },
+        {
+          "Lead_Time_Days": 15.348837209302326,
+          "Defect_Rate": 12.669348466455034,
+          "Savings_Percentage": 11.48662177561446
+        },
+        {
+          "Lead_Time_Days": 15.426470588235292,
+          "Defect_Rate": 3.318351238333435,
+          "Savings_Percentage": 11.648836561941827
+        },
+        {
+          "Lead_Time_Days": 5.403225806451612,
+          "Defect_Rate": 3.464536180823608,
+          "Savings_Percentage": 11.654326233118944
+        },
+        {
+          "Lead_Time_Days": 6.250000000000001,
+          "Defect_Rate": 13.097713949766154,
+          "Savings_Percentage": 4.35943143456919
+        },
+        {
+          "Lead_Time_Days": 16.244444444444444,
+          "Defect_Rate": 11.915239762196125,
+          "Savings_Percentage": 3.913279969157467
+        },
+        {
+          "Lead_Time_Days": 14.0,
+          "Defect_Rate": 3.713909700216756,
+          "Savings_Percentage": 4.202695607041127
+        },
+        {
+          "Lead_Time_Days": 4.9,
+          "Defect_Rate": 11.87971742204645,
+          "Savings_Percentage": 11.287722305160653
+        }
+      ]
+    },
+    "performance_interpretation": {
+      "cluster_profiles": [
+        {
+          "Cluster": 0,
+          "Performance_Segment": "Commercial Improvement",
+          "Purchase_Orders": 65,
+          "Mean_Lead_Time": 4.753846153846154,
+          "Mean_Defect_Rate": 3.741868548776057,
+          "Mean_Savings_Pct": 4.700841390576315,
+          "Compliance_Rate": 81.53846153846153,
+          "Ordered_Units": 68243,
+          "Defective_Units": 2356.0,
+          "Order_Value": 4030261.02,
+          "Potential_Savings": 181105.55,
+          "Defective_Value_Proxy": 144800.09,
+          "PO_Share_Pct": 14.22319474835886
+        },
+        {
+          "Cluster": 1,
+          "Performance_Segment": "Quality and Lead-Time Improvement",
+          "Purchase_Orders": 43,
+          "Mean_Lead_Time": 15.348837209302326,
+          "Mean_Defect_Rate": 12.669348466455036,
+          "Mean_Savings_Pct": 11.486621775614465,
+          "Compliance_Rate": 74.4186046511628,
+          "Ordered_Units": 47029,
+          "Defective_Units": 5918.0,
+          "Order_Value": 2575064.93,
+          "Potential_Savings": 337752.30000000005,
+          "Defective_Value_Proxy": 324882.45,
+          "PO_Share_Pct": 9.409190371991247
+        },
+        {
+          "Cluster": 2,
+          "Performance_Segment": "Lead-Time Improvement",
+          "Purchase_Orders": 68,
+          "Mean_Lead_Time": 15.426470588235292,
+          "Mean_Defect_Rate": 3.318351238333436,
+          "Mean_Savings_Pct": 11.648836561941826,
+          "Compliance_Rate": 94.11764705882352,
+          "Ordered_Units": 73614,
+          "Defective_Units": 2570.0,
+          "Order_Value": 3707714.64,
+          "Potential_Savings": 476786.79,
+          "Defective_Value_Proxy": 131515.38,
+          "PO_Share_Pct": 14.87964989059081
+        },
+        {
+          "Cluster": 3,
+          "Performance_Segment": "Strong Operational Performance",
+          "Purchase_Orders": 62,
+          "Mean_Lead_Time": 5.403225806451613,
+          "Mean_Defect_Rate": 3.464536180823607,
+          "Mean_Savings_Pct": 11.654326233118942,
+          "Compliance_Rate": 93.5483870967742,
+          "Ordered_Units": 70859,
+          "Defective_Units": 2497.0,
+          "Order_Value": 3565690.78,
+          "Potential_Savings": 463383.6,
+          "Defective_Value_Proxy": 126412.07,
+          "PO_Share_Pct": 13.566739606126916
+        },
+        {
+          "Cluster": 4,
+          "Performance_Segment": "Quality and Commercial Improvement",
+          "Purchase_Orders": 44,
+          "Mean_Lead_Time": 6.25,
+          "Mean_Defect_Rate": 13.097713949766158,
+          "Mean_Savings_Pct": 4.359431434569188,
+          "Compliance_Rate": 72.72727272727273,
+          "Ordered_Units": 43962,
+          "Defective_Units": 6002.0,
+          "Order_Value": 2708612.84,
+          "Potential_Savings": 124261.25,
+          "Defective_Value_Proxy": 359770.87,
+          "PO_Share_Pct": 9.62800875273523
+        },
+        {
+          "Cluster": 5,
+          "Performance_Segment": "Multiple Performance Concerns",
+          "Purchase_Orders": 45,
+          "Mean_Lead_Time": 16.244444444444444,
+          "Mean_Defect_Rate": 11.915239762196125,
+          "Mean_Savings_Pct": 3.913279969157468,
+          "Compliance_Rate": 77.77777777777779,
+          "Ordered_Units": 51607,
+          "Defective_Units": 6161.0,
+          "Order_Value": 2400180.51,
+          "Potential_Savings": 95415.46,
+          "Defective_Value_Proxy": 293881.75,
+          "PO_Share_Pct": 9.846827133479213
+        },
+        {
+          "Cluster": 6,
+          "Performance_Segment": "Lead-Time and Commercial Improvement",
+          "Purchase_Orders": 90,
+          "Mean_Lead_Time": 14.0,
+          "Mean_Defect_Rate": 3.713909700216756,
+          "Mean_Savings_Pct": 4.202695607041128,
+          "Compliance_Rate": 92.22222222222224,
+          "Ordered_Units": 106815,
+          "Defective_Units": 3748.0,
+          "Order_Value": 6056742.5600000005,
+          "Potential_Savings": 270828.42999999993,
+          "Defective_Value_Proxy": 209138.6,
+          "PO_Share_Pct": 19.693654266958426
+        },
+        {
+          "Cluster": 7,
+          "Performance_Segment": "Quality Improvement",
+          "Purchase_Orders": 40,
+          "Mean_Lead_Time": 4.9,
+          "Mean_Defect_Rate": 11.87971742204645,
+          "Mean_Savings_Pct": 11.287722305160653,
+          "Compliance_Rate": 65.0,
+          "Ordered_Units": 44396,
+          "Defective_Units": 5209.0,
+          "Order_Value": 2222077.87,
+          "Potential_Savings": 290215.61999999994,
+          "Defective_Value_Proxy": 253275.82,
+          "PO_Share_Pct": 8.752735229759299
+        }
+      ],
+      "supplier_summary": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Evaluated_Orders": 77,
+          "Mean_Lead_Time": 10.662337662337665,
+          "Mean_Defect_Rate": 2.122444148492288,
+          "Mean_Savings_Pct": 7.869833716164821,
+          "Quality_Concern_Orders": 0,
+          "Order_Value": 4122763.68,
+          "Defective_Value_Proxy": 92138.25,
+          "Quality_Concern_Pct": 0.0
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Evaluated_Orders": 97,
+          "Mean_Lead_Time": 10.958762886597938,
+          "Mean_Defect_Rate": 9.884092917593154,
+          "Mean_Savings_Pct": 7.632024576931602,
+          "Quality_Concern_Orders": 89,
+          "Order_Value": 5651062.24,
+          "Defective_Value_Proxy": 529714.79,
+          "Quality_Concern_Pct": 91.75257731958764
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Evaluated_Orders": 83,
+          "Mean_Lead_Time": 10.542168674698797,
+          "Mean_Defect_Rate": 14.653644710840798,
+          "Mean_Savings_Pct": 7.346975455415608,
+          "Quality_Concern_Orders": 82,
+          "Order_Value": 4820520.78,
+          "Defective_Value_Proxy": 720949.82,
+          "Quality_Concern_Pct": 98.79518072289156
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Evaluated_Orders": 101,
+          "Mean_Lead_Time": 10.396039603960396,
+          "Mean_Defect_Rate": 3.104642681712124,
+          "Mean_Savings_Pct": 7.706307569481524,
+          "Quality_Concern_Orders": 1,
+          "Order_Value": 6353685.42,
+          "Defective_Value_Proxy": 186593.07,
+          "Quality_Concern_Pct": 0.99009900990099
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Evaluated_Orders": 99,
+          "Mean_Lead_Time": 10.16161616161616,
+          "Mean_Defect_Rate": 5.034057634772699,
+          "Mean_Savings_Pct": 7.852656672256292,
+          "Quality_Concern_Orders": 0,
+          "Order_Value": 6318313.03,
+          "Defective_Value_Proxy": 314281.1,
+          "Quality_Concern_Pct": 0.0
+        }
+      ],
+      "supplier_segments": [
+        {
+          "Supplier": "Alpha_Inc",
+          "0": 14,
+          "1": 0,
+          "2": 22,
+          "3": 15,
+          "4": 0,
+          "5": 0,
+          "6": 26,
+          "7": 0
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "0": 4,
+          "1": 20,
+          "2": 1,
+          "3": 0,
+          "4": 16,
+          "5": 28,
+          "6": 3,
+          "7": 25
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "0": 1,
+          "1": 23,
+          "2": 0,
+          "3": 0,
+          "4": 28,
+          "5": 17,
+          "6": 0,
+          "7": 14
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "0": 25,
+          "1": 0,
+          "2": 23,
+          "3": 21,
+          "4": 0,
+          "5": 0,
+          "6": 31,
+          "7": 1
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "0": 21,
+          "1": 0,
+          "2": 22,
+          "3": 26,
+          "4": 0,
+          "5": 0,
+          "6": 30,
+          "7": 0
+        }
+      ],
+      "quality_exposure_summary": [
+        {
+          "Metric": "Purchase Orders",
+          "Total": 457.0,
+          "Quality_Concern": 172.0,
+          "Share_Pct": 37.63676148796499
+        },
+        {
+          "Metric": "Defective Units",
+          "Total": 34461.0,
+          "Quality_Concern": 23290.0,
+          "Share_Pct": 67.5836452801718
+        },
+        {
+          "Metric": "Defective Value Proxy",
+          "Total": 1843677.03,
+          "Quality_Concern": 1231810.89,
+          "Share_Pct": 66.81272641336754
+        },
+        {
+          "Metric": "Order Value",
+          "Total": 27266345.15,
+          "Quality_Concern": 9905936.150000002,
+          "Share_Pct": 36.33026757163309
+        }
+      ],
+      "feature_explanation": [
+        {
+          "Feature": "Lead_Time_Days",
+          "Total_SS": 180.63770699948668,
+          "Between_Cluster_SS": 136.47052429315326,
+          "Variance_Explained_Pct": 75.54930061946649,
+          "Separation_Contribution_Pct": 34.556171183951385
+        },
+        {
+          "Feature": "Defect_Rate",
+          "Total_SS": 179.15482793703976,
+          "Between_Cluster_SS": 146.1045799894983,
+          "Variance_Explained_Pct": 81.55213100974522,
+          "Separation_Contribution_Pct": 36.99564358696994
+        },
+        {
+          "Feature": "Savings_Percentage",
+          "Total_SS": 145.79302890940784,
+          "Between_Cluster_SS": 112.34863760612885,
+          "Variance_Explained_Pct": 77.06036320566429,
+          "Separation_Contribution_Pct": 28.44818522907868
+        }
+      ],
+      "assignment_summary": [
+        {
+          "Unnamed: 0": "Negative_Silhouette",
+          "Flagged_Orders": 3,
+          "Percentage": 0.656455142231948
+        },
+        {
+          "Unnamed: 0": "Low_Assignment_Margin",
+          "Flagged_Orders": 28,
+          "Percentage": 6.12691466083151
+        },
+        {
+          "Unnamed: 0": "Far_From_Centroid",
+          "Flagged_Orders": 28,
+          "Percentage": 6.12691466083151
+        },
+        {
+          "Unnamed: 0": "Assignment_Review_Flag",
+          "Flagged_Orders": 51,
+          "Percentage": 11.159737417943107
+        }
+      ],
+      "assignment_by_cluster": [
+        {
+          "Cluster": 0,
+          "Purchase_Orders": 65,
+          "Mean_Silhouette": 0.353744890294489,
+          "Mean_Margin": 0.485715026128127,
+          "Review_Orders": 9,
+          "Review_Rate_Pct": 13.846153846153848
+        },
+        {
+          "Cluster": 1,
+          "Purchase_Orders": 43,
+          "Mean_Silhouette": 0.276118845419911,
+          "Mean_Margin": 0.402013261291586,
+          "Review_Orders": 7,
+          "Review_Rate_Pct": 16.27906976744186
+        },
+        {
+          "Cluster": 2,
+          "Purchase_Orders": 68,
+          "Mean_Silhouette": 0.333549565173744,
+          "Mean_Margin": 0.467604100150319,
+          "Review_Orders": 8,
+          "Review_Rate_Pct": 11.76470588235294
+        },
+        {
+          "Cluster": 3,
+          "Purchase_Orders": 62,
+          "Mean_Silhouette": 0.387930380281983,
+          "Mean_Margin": 0.503387932944767,
+          "Review_Orders": 5,
+          "Review_Rate_Pct": 8.064516129032258
+        },
+        {
+          "Cluster": 4,
+          "Purchase_Orders": 44,
+          "Mean_Silhouette": 0.282347319922987,
+          "Mean_Margin": 0.42093959581528,
+          "Review_Orders": 4,
+          "Review_Rate_Pct": 9.090909090909092
+        },
+        {
+          "Cluster": 5,
+          "Purchase_Orders": 45,
+          "Mean_Silhouette": 0.311337899839766,
+          "Mean_Margin": 0.443842590520013,
+          "Review_Orders": 4,
+          "Review_Rate_Pct": 8.88888888888889
+        },
+        {
+          "Cluster": 6,
+          "Purchase_Orders": 90,
+          "Mean_Silhouette": 0.357472650198176,
+          "Mean_Margin": 0.483404172199262,
+          "Review_Orders": 9,
+          "Review_Rate_Pct": 10.0
+        },
+        {
+          "Cluster": 7,
+          "Purchase_Orders": 40,
+          "Mean_Silhouette": 0.226288787102275,
+          "Mean_Margin": 0.368136679763633,
+          "Review_Orders": 5,
+          "Review_Rate_Pct": 12.5
+        }
+      ]
+    },
+    "robustness_and_ethics": {
+      "status_robustness": [
+        {
+          "Evaluation_Group": "Delivered Only",
+          "Training_Orders": 401,
+          "Testing_Orders": 401,
+          "Train_Silhouette": 0.330220453867749,
+          "Test_Silhouette": 0.330220453867749,
+          "Train_Reference_ARI": 0.978170123144685,
+          "Test_Reference_ARI": 0.978170123144685,
+          "Test_Label_Agreement_Pct": 99.00249376558602,
+          "Reference_Quality_Pct": 37.406483790523694,
+          "Refitted_Quality_Pct": 37.406483790523694
+        },
+        {
+          "Evaluation_Group": "Partially Delivered",
+          "Training_Orders": 401,
+          "Testing_Orders": 56,
+          "Train_Silhouette": 0.330220453867749,
+          "Test_Silhouette": 0.29421562457711,
+          "Train_Reference_ARI": 0.978170123144685,
+          "Test_Reference_ARI": 0.939688258792199,
+          "Test_Label_Agreement_Pct": 98.21428571428572,
+          "Reference_Quality_Pct": 39.285714285714285,
+          "Refitted_Quality_Pct": 39.285714285714285
+        },
+        {
+          "Evaluation_Group": "All Evaluated Orders",
+          "Training_Orders": 401,
+          "Testing_Orders": 457,
+          "Train_Silhouette": 0.330220453867749,
+          "Test_Silhouette": 0.327057984794082,
+          "Train_Reference_ARI": 0.978170123144685,
+          "Test_Reference_ARI": 0.974612765509684,
+          "Test_Label_Agreement_Pct": 98.90590809628009,
+          "Reference_Quality_Pct": 37.63676148796499,
+          "Refitted_Quality_Pct": 37.63676148796499
+        }
+      ],
+      "supplier_holdout": [
+        {
+          "Held_Out_Supplier": "Alpha_Inc",
+          "Training_Orders": 380,
+          "Testing_Orders": 77,
+          "Train_Silhouette": 0.315401215779717,
+          "Test_Silhouette": 0.394639609080567,
+          "Train_Reference_ARI": 0.97307480742448,
+          "Test_Reference_ARI": 0.93708446936792,
+          "Test_Label_Agreement_Pct": 97.4025974025974,
+          "Reference_Quality_Pct": 0.0,
+          "Refitted_Quality_Pct": 0.0
+        },
+        {
+          "Held_Out_Supplier": "Beta_Supplies",
+          "Training_Orders": 360,
+          "Testing_Orders": 97,
+          "Train_Silhouette": 0.312867002451936,
+          "Test_Silhouette": -0.172345485085496,
+          "Train_Reference_ARI": 0.768423946875343,
+          "Test_Reference_ARI": 0.296358138998531,
+          "Test_Label_Agreement_Pct": 53.608247422680414,
+          "Reference_Quality_Pct": 91.75257731958764,
+          "Refitted_Quality_Pct": 92.78350515463916
+        },
+        {
+          "Held_Out_Supplier": "Delta_Logistics",
+          "Training_Orders": 374,
+          "Testing_Orders": 83,
+          "Train_Silhouette": 0.324365200144715,
+          "Test_Silhouette": 0.308274696270914,
+          "Train_Reference_ARI": 0.70473639815053,
+          "Test_Reference_ARI": 0.519307724778388,
+          "Test_Label_Agreement_Pct": 72.28915662650603,
+          "Reference_Quality_Pct": 98.79518072289156,
+          "Refitted_Quality_Pct": 100.0
+        },
+        {
+          "Held_Out_Supplier": "Epsilon_Group",
+          "Training_Orders": 356,
+          "Testing_Orders": 101,
+          "Train_Silhouette": 0.313775986895326,
+          "Test_Silhouette": 0.37885924682687,
+          "Train_Reference_ARI": 0.849338384697038,
+          "Test_Reference_ARI": 0.832518104542038,
+          "Test_Label_Agreement_Pct": 92.07920792079209,
+          "Reference_Quality_Pct": 0.99009900990099,
+          "Refitted_Quality_Pct": 0.99009900990099
+        },
+        {
+          "Held_Out_Supplier": "Gamma_Co",
+          "Training_Orders": 358,
+          "Testing_Orders": 99,
+          "Train_Silhouette": 0.34315653740049,
+          "Test_Silhouette": 0.400781969727476,
+          "Train_Reference_ARI": 0.899869328438413,
+          "Test_Reference_ARI": 0.971726107314417,
+          "Test_Label_Agreement_Pct": 98.989898989899,
+          "Reference_Quality_Pct": 0.0,
+          "Refitted_Quality_Pct": 0.0
+        }
+      ],
+      "temporal_validation": [
+        {
+          "Cutoff": "2023-03-09",
+          "Boundary_Excluded": 6,
+          "Training_Orders": 267,
+          "Testing_Orders": 184,
+          "Train_Silhouette": 0.336569947531687,
+          "Test_Silhouette": 0.292475797939056,
+          "Train_Reference_ARI": 0.87166698048948,
+          "Test_Reference_ARI": 0.836718004739794,
+          "Test_Label_Agreement_Pct": 91.84782608695652,
+          "Reference_Quality_Pct": 46.73913043478261,
+          "Refitted_Quality_Pct": 47.28260869565217
+        },
+        {
+          "Cutoff": "2023-05-13",
+          "Boundary_Excluded": 6,
+          "Training_Orders": 310,
+          "Testing_Orders": 141,
+          "Train_Silhouette": 0.329110268674314,
+          "Test_Silhouette": 0.322890634582986,
+          "Train_Reference_ARI": 0.915860456676228,
+          "Test_Reference_ARI": 0.926497595164194,
+          "Test_Label_Agreement_Pct": 96.45390070921984,
+          "Reference_Quality_Pct": 46.80851063829788,
+          "Refitted_Quality_Pct": 46.80851063829788
+        },
+        {
+          "Cutoff": "2023-08-03",
+          "Boundary_Excluded": 5,
+          "Training_Orders": 360,
+          "Testing_Orders": 92,
+          "Train_Silhouette": 0.319096449751343,
+          "Test_Silhouette": 0.355846926132614,
+          "Train_Reference_ARI": 0.948682139134161,
+          "Test_Reference_ARI": 0.974842767295598,
+          "Test_Label_Agreement_Pct": 98.91304347826086,
+          "Reference_Quality_Pct": 41.30434782608695,
+          "Refitted_Quality_Pct": 41.30434782608695
+        }
+      ],
+      "null_reference_summary": [
+        {
+          "Reference": "Gaussian",
+          "Mean_Silhouette": 0.236751664785183,
+          "Std_Silhouette": 0.007217925395872,
+          "Observed_Silhouette": 0.326960964813429,
+          "Empirical_Upper_Tail": 0.032258064516129
+        },
+        {
+          "Reference": "Independent Permutation",
+          "Mean_Silhouette": 0.334706916544786,
+          "Std_Silhouette": 0.005271763980946,
+          "Observed_Silhouette": 0.326960964813429,
+          "Empirical_Upper_Tail": 0.903225806451613
+        },
+        {
+          "Reference": "Uniform",
+          "Mean_Silhouette": 0.290242608355759,
+          "Std_Silhouette": 0.008134922758056,
+          "Observed_Silhouette": 0.326960964813429,
+          "Empirical_Upper_Tail": 0.032258064516129
+        }
+      ],
+      "bias_audit": [
+        {
+          "Group": "Supplier",
+          "Outcome": "Performance_Evaluated",
+          "Records": 633,
+          "Chi_Square": 21.33704341652737,
+          "P_Value": 0.000271478681048,
+          "Cramers_V": 0.183596866816355,
+          "Expected_Below_5_Pct": 0.0
+        },
+        {
+          "Group": "Supplier",
+          "Outcome": "Performance_Segment",
+          "Records": 457,
+          "Chi_Square": 446.1481989810294,
+          "P_Value": 7.61479378108329e-77,
+          "Cramers_V": 0.494027900206236,
+          "Expected_Below_5_Pct": 0.0
+        },
+        {
+          "Group": "Item_Category",
+          "Outcome": "Performance_Evaluated",
+          "Records": 633,
+          "Chi_Square": 3.325937760430362,
+          "P_Value": 0.504833170647661,
+          "Cramers_V": 0.072486178455141,
+          "Expected_Below_5_Pct": 0.0
+        },
+        {
+          "Group": "Item_Category",
+          "Outcome": "Performance_Segment",
+          "Records": 457,
+          "Chi_Square": 35.219080898696255,
+          "P_Value": 0.163579562227968,
+          "Cramers_V": 0.138803658575198,
+          "Expected_Below_5_Pct": 0.0
+        },
+        {
+          "Group": "Compliance",
+          "Outcome": "Performance_Segment",
+          "Records": 457,
+          "Chi_Square": 33.00963855004842,
+          "P_Value": 2.6367206192e-05,
+          "Cramers_V": 0.268758546961129,
+          "Expected_Below_5_Pct": 0.0
+        }
+      ],
+      "selection_bias": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Relevant_Orders": 117,
+          "Evaluated_Orders": 77,
+          "Coverage (%)": 65.8119658119658,
+          "Unevaluated_Orders": 40,
+          "Observed_Quality_Concerns": 0,
+          "Observed_Quality_Pct": 0.0,
+          "Lower_Bound_Pct": 0.0,
+          "Upper_Bound_Pct": 34.18803418803419
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Relevant_Orders": 123,
+          "Evaluated_Orders": 97,
+          "Coverage (%)": 78.86178861788618,
+          "Unevaluated_Orders": 26,
+          "Observed_Quality_Concerns": 89,
+          "Observed_Quality_Pct": 91.75257731958764,
+          "Lower_Bound_Pct": 72.35772357723577,
+          "Upper_Bound_Pct": 93.4959349593496
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Relevant_Orders": 138,
+          "Evaluated_Orders": 83,
+          "Coverage (%)": 60.14492753623188,
+          "Unevaluated_Orders": 55,
+          "Observed_Quality_Concerns": 82,
+          "Observed_Quality_Pct": 98.79518072289156,
+          "Lower_Bound_Pct": 59.42028985507246,
+          "Upper_Bound_Pct": 99.27536231884058
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Relevant_Orders": 134,
+          "Evaluated_Orders": 101,
+          "Coverage (%)": 75.3731343283582,
+          "Unevaluated_Orders": 33,
+          "Observed_Quality_Concerns": 1,
+          "Observed_Quality_Pct": 0.99009900990099,
+          "Lower_Bound_Pct": 0.746268656716418,
+          "Upper_Bound_Pct": 25.37313432835821
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Relevant_Orders": 121,
+          "Evaluated_Orders": 99,
+          "Coverage (%)": 81.81818181818183,
+          "Unevaluated_Orders": 22,
+          "Observed_Quality_Concerns": 0,
+          "Observed_Quality_Pct": 0.0,
+          "Lower_Bound_Pct": 0.0,
+          "Upper_Bound_Pct": 18.181818181818183
+        }
+      ],
+      "supplier_variation": [
+        {
+          "Feature": "Lead_Time_Days",
+          "Within_Supplier_Variation_Pct": 99.76473289575526,
+          "Between_Supplier_Variation_Pct": 0.235267104244739
+        },
+        {
+          "Feature": "Defect_Rate",
+          "Within_Supplier_Variation_Pct": 8.755814333854183,
+          "Between_Supplier_Variation_Pct": 91.2441856661458
+        },
+        {
+          "Feature": "Savings_Percentage",
+          "Within_Supplier_Variation_Pct": 99.80402941815586,
+          "Between_Supplier_Variation_Pct": 0.195970581844144
+        }
+      ],
+      "category_adjustment": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Observed_Quality_Pct": 0.0,
+          "Adjusted_Quality_Pct": 0.0,
+          "Category_Weight_Coverage_Pct": 100.0
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Observed_Quality_Pct": 91.75257731958764,
+          "Adjusted_Quality_Pct": 91.97931171672964,
+          "Category_Weight_Coverage_Pct": 100.0
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Observed_Quality_Pct": 98.79518072289156,
+          "Adjusted_Quality_Pct": 98.7308533916849,
+          "Category_Weight_Coverage_Pct": 100.0
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Observed_Quality_Pct": 0.99009900990099,
+          "Adjusted_Quality_Pct": 0.796498905908096,
+          "Category_Weight_Coverage_Pct": 100.0
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Observed_Quality_Pct": 0.0,
+          "Adjusted_Quality_Pct": 0.0,
+          "Category_Weight_Coverage_Pct": 100.0
+        }
+      ]
+    },
+    "governance_and_business": {
+      "governance_summary": [
+        {
+          "Primary_Disposition": "Data-Quality Review",
+          "Purchase_Orders": 255,
+          "Order_Value": 15125752.09,
+          "Share_Pct": 32.818532818532816
+        },
+        {
+          "Primary_Disposition": "Lead-Time or Commercial Optimization",
+          "Purchase_Orders": 176,
+          "Order_Value": 11452157.27,
+          "Share_Pct": 22.651222651222653
+        },
+        {
+          "Primary_Disposition": "Mandatory Compliance Review",
+          "Purchase_Orders": 137,
+          "Order_Value": 6986051.38,
+          "Share_Pct": 17.63191763191763
+        },
+        {
+          "Primary_Disposition": "Quality Improvement",
+          "Purchase_Orders": 112,
+          "Order_Value": 7097974.46,
+          "Share_Pct": 14.414414414414416
+        },
+        {
+          "Primary_Disposition": "Performance Maintenance",
+          "Purchase_Orders": 54,
+          "Order_Value": 3066466.71,
+          "Share_Pct": 6.94980694980695
+        },
+        {
+          "Primary_Disposition": "Performance Assignment Review",
+          "Purchase_Orders": 41,
+          "Order_Value": 1567370.62,
+          "Share_Pct": 5.276705276705277
+        },
+        {
+          "Primary_Disposition": "Performance Not Evaluated",
+          "Purchase_Orders": 2,
+          "Order_Value": 77923.86,
+          "Share_Pct": 0.257400257400257
+        }
+      ],
+      "review_summary": [
+        {
+          "Unnamed: 0": "Compliance_Review_Required",
+          "Review_Orders": 137,
+          "Share_Pct": 17.63191763191763
+        },
+        {
+          "Unnamed: 0": "Compliance_Verification_Required",
+          "Review_Orders": 0,
+          "Share_Pct": 0.0
+        },
+        {
+          "Unnamed: 0": "Data_Review_Required",
+          "Review_Orders": 318,
+          "Share_Pct": 40.92664092664093
+        },
+        {
+          "Unnamed: 0": "Assignment_Review_Required",
+          "Review_Orders": 51,
+          "Share_Pct": 6.563706563706563
+        },
+        {
+          "Unnamed: 0": "Any_Review_Required",
+          "Review_Orders": 433,
+          "Share_Pct": 55.72715572715573
+        }
+      ],
+      "review_overlap": [
+        {
+          "Governance_Review_Count": 0,
+          "False": 2,
+          "True": 342
+        },
+        {
+          "Governance_Review_Count": 1,
+          "False": 255,
+          "True": 105
+        },
+        {
+          "Governance_Review_Count": 2,
+          "False": 63,
+          "True": 10
+        }
+      ],
+      "compliance_summary": [
+        {
+          "Compliance_Status": "Compliant",
+          "Purchase_Orders": 640,
+          "Order_Value": 38387645.01,
+          "Evaluated_Orders": 383
+        },
+        {
+          "Compliance_Status": "Non-Compliant",
+          "Purchase_Orders": 137,
+          "Order_Value": 6986051.38,
+          "Evaluated_Orders": 74
+        }
+      ],
+      "supplier_governance": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Total_Orders": 141,
+          "Evaluated_Orders": 77,
+          "Non_Compliant_Orders": 9,
+          "Non_Compliant_Order_Value": 485851.78,
+          "Data_Review_Orders": 64,
+          "Assignment_Review_Orders": 7,
+          "Any_Review_Orders": 76,
+          "Any_Review_Pct": 53.90070921985816,
+          "Compliance_Rate_Pct": 93.61702127659576
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Total_Orders": 156,
+          "Evaluated_Orders": 97,
+          "Non_Compliant_Orders": 38,
+          "Non_Compliant_Order_Value": 1715601.6,
+          "Data_Review_Orders": 59,
+          "Assignment_Review_Orders": 17,
+          "Any_Review_Orders": 93,
+          "Any_Review_Pct": 59.61538461538461,
+          "Compliance_Rate_Pct": 75.64102564102564
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Total_Orders": 171,
+          "Evaluated_Orders": 83,
+          "Non_Compliant_Orders": 67,
+          "Non_Compliant_Order_Value": 3177383.89,
+          "Data_Review_Orders": 87,
+          "Assignment_Review_Orders": 7,
+          "Any_Review_Orders": 120,
+          "Any_Review_Pct": 70.17543859649122,
+          "Compliance_Rate_Pct": 60.81871345029239
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Total_Orders": 166,
+          "Evaluated_Orders": 101,
+          "Non_Compliant_Orders": 3,
+          "Non_Compliant_Order_Value": 158287.06,
+          "Data_Review_Orders": 64,
+          "Assignment_Review_Orders": 11,
+          "Any_Review_Orders": 77,
+          "Any_Review_Pct": 46.3855421686747,
+          "Compliance_Rate_Pct": 98.19277108433737
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Total_Orders": 143,
+          "Evaluated_Orders": 99,
+          "Non_Compliant_Orders": 20,
+          "Non_Compliant_Order_Value": 1448927.05,
+          "Data_Review_Orders": 44,
+          "Assignment_Review_Orders": 9,
+          "Any_Review_Orders": 67,
+          "Any_Review_Pct": 46.85314685314685,
+          "Compliance_Rate_Pct": 86.01398601398601
+        }
+      ],
+      "supplier_dispositions": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Data-Quality Review": 60,
+          "Lead-Time or Commercial Optimization": 52,
+          "Mandatory Compliance Review": 9,
+          "Performance Assignment Review": 7,
+          "Performance Maintenance": 13,
+          "Performance Not Evaluated": 0,
+          "Quality Improvement": 0
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Data-Quality Review": 44,
+          "Lead-Time or Commercial Optimization": 1,
+          "Mandatory Compliance Review": 38,
+          "Performance Assignment Review": 11,
+          "Performance Maintenance": 0,
+          "Performance Not Evaluated": 0,
+          "Quality Improvement": 62
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Data-Quality Review": 49,
+          "Lead-Time or Commercial Optimization": 0,
+          "Mandatory Compliance Review": 67,
+          "Performance Assignment Review": 4,
+          "Performance Maintenance": 0,
+          "Performance Not Evaluated": 1,
+          "Quality Improvement": 50
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Data-Quality Review": 63,
+          "Lead-Time or Commercial Optimization": 70,
+          "Mandatory Compliance Review": 3,
+          "Performance Assignment Review": 11,
+          "Performance Maintenance": 18,
+          "Performance Not Evaluated": 1,
+          "Quality Improvement": 0
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Data-Quality Review": 39,
+          "Lead-Time or Commercial Optimization": 53,
+          "Mandatory Compliance Review": 20,
+          "Performance Assignment Review": 8,
+          "Performance Maintenance": 23,
+          "Performance Not Evaluated": 0,
+          "Quality Improvement": 0
+        }
+      ],
+      "business_benchmark_30pct": [
+        {
+          "Unnamed: 0": 17,
+          "Method": "Direct Defective Value",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 68.66784308742801,
+          "Std_Exposure_Capture": 2.509144147451919,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        },
+        {
+          "Unnamed: 0": 12,
+          "Method": "Direct Defective Units",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 63.937265547550986,
+          "Std_Exposure_Capture": 3.071796532477296,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        },
+        {
+          "Unnamed: 0": 22,
+          "Method": "Direct Order Value",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 56.9314565654919,
+          "Std_Exposure_Capture": 5.730882102770525,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        },
+        {
+          "Unnamed: 0": 7,
+          "Method": "Direct Defect Rate",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 54.814737500831015,
+          "Std_Exposure_Capture": 4.260894052715933,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        },
+        {
+          "Unnamed: 0": 2,
+          "Method": "Cluster Ranking",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 52.60795919576594,
+          "Std_Exposure_Capture": 3.935671216915153,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        },
+        {
+          "Unnamed: 0": 27,
+          "Method": "Random Expected",
+          "Review_Budget_Pct": 30,
+          "Mean_Exposure_Capture": 29.347826086956523,
+          "Std_Exposure_Capture": 0.0,
+          "Mean_Actual_Review_Share": 29.347826086956523
+        }
+      ],
+      "improvement_scenarios": [
+        {
+          "Defect_Reduction_Pct": 5,
+          "Potential_Defective_Units_Avoided": 1164.5,
+          "Potential_Value_Proxy_Reduction": 61590.54450000001
+        },
+        {
+          "Defect_Reduction_Pct": 10,
+          "Potential_Defective_Units_Avoided": 2329.0,
+          "Potential_Value_Proxy_Reduction": 123181.08900000002
+        },
+        {
+          "Defect_Reduction_Pct": 20,
+          "Potential_Defective_Units_Avoided": 4658.0,
+          "Potential_Value_Proxy_Reduction": 246362.17800000004
+        },
+        {
+          "Defect_Reduction_Pct": 30,
+          "Potential_Defective_Units_Avoided": 6987.0,
+          "Potential_Value_Proxy_Reduction": 369543.2670000001
+        },
+        {
+          "Defect_Reduction_Pct": 50,
+          "Potential_Defective_Units_Avoided": 11645.0,
+          "Potential_Value_Proxy_Reduction": 615905.4450000001
+        }
+      ],
+      "supplier_decisions": [
+        {
+          "Supplier": "Alpha_Inc",
+          "Evaluated_Orders": 77,
+          "Mean_Lead_Time": 10.662337662337665,
+          "Mean_Defect_Rate": 2.122444148492288,
+          "Mean_Savings_Pct": 7.869833716164821,
+          "Quality_Concern_Orders": 0,
+          "Order_Value": 4122763.68,
+          "Defective_Value_Proxy": 92138.25,
+          "Quality_Concern_Pct": 0.0,
+          "Coverage (%)": 65.8119658119658,
+          "Lower_Bound_Pct": 0.0,
+          "Upper_Bound_Pct": 34.18803418803419,
+          "Total_Orders": 141,
+          "Non_Compliant_Orders": 9,
+          "Data_Review_Orders": 64,
+          "Assignment_Review_Orders": 7,
+          "Any_Review_Orders": 76,
+          "Any_Review_Pct": 53.90070921985816,
+          "Quality_Improvement_Priority": false,
+          "Data_Quality_Priority": true,
+          "Compliance_Review_Priority": true,
+          "Recommended_Action": "Improve record completeness; Review non-compliant orders; Monitor operational performance"
+        },
+        {
+          "Supplier": "Beta_Supplies",
+          "Evaluated_Orders": 97,
+          "Mean_Lead_Time": 10.958762886597938,
+          "Mean_Defect_Rate": 9.884092917593154,
+          "Mean_Savings_Pct": 7.632024576931602,
+          "Quality_Concern_Orders": 89,
+          "Order_Value": 5651062.24,
+          "Defective_Value_Proxy": 529714.79,
+          "Quality_Concern_Pct": 91.75257731958764,
+          "Coverage (%)": 78.86178861788618,
+          "Lower_Bound_Pct": 72.35772357723577,
+          "Upper_Bound_Pct": 93.4959349593496,
+          "Total_Orders": 156,
+          "Non_Compliant_Orders": 38,
+          "Data_Review_Orders": 59,
+          "Assignment_Review_Orders": 17,
+          "Any_Review_Orders": 93,
+          "Any_Review_Pct": 59.61538461538461,
+          "Quality_Improvement_Priority": true,
+          "Data_Quality_Priority": false,
+          "Compliance_Review_Priority": true,
+          "Recommended_Action": "Targeted quality improvement; Review non-compliant orders"
+        },
+        {
+          "Supplier": "Delta_Logistics",
+          "Evaluated_Orders": 83,
+          "Mean_Lead_Time": 10.542168674698797,
+          "Mean_Defect_Rate": 14.653644710840798,
+          "Mean_Savings_Pct": 7.346975455415608,
+          "Quality_Concern_Orders": 82,
+          "Order_Value": 4820520.78,
+          "Defective_Value_Proxy": 720949.82,
+          "Quality_Concern_Pct": 98.79518072289156,
+          "Coverage (%)": 60.14492753623188,
+          "Lower_Bound_Pct": 59.42028985507246,
+          "Upper_Bound_Pct": 99.27536231884058,
+          "Total_Orders": 171,
+          "Non_Compliant_Orders": 67,
+          "Data_Review_Orders": 87,
+          "Assignment_Review_Orders": 7,
+          "Any_Review_Orders": 120,
+          "Any_Review_Pct": 70.17543859649122,
+          "Quality_Improvement_Priority": true,
+          "Data_Quality_Priority": true,
+          "Compliance_Review_Priority": true,
+          "Recommended_Action": "Targeted quality improvement; Improve record completeness; Review non-compliant orders"
+        },
+        {
+          "Supplier": "Epsilon_Group",
+          "Evaluated_Orders": 101,
+          "Mean_Lead_Time": 10.396039603960396,
+          "Mean_Defect_Rate": 3.104642681712124,
+          "Mean_Savings_Pct": 7.706307569481524,
+          "Quality_Concern_Orders": 1,
+          "Order_Value": 6353685.42,
+          "Defective_Value_Proxy": 186593.07,
+          "Quality_Concern_Pct": 0.99009900990099,
+          "Coverage (%)": 75.3731343283582,
+          "Lower_Bound_Pct": 0.746268656716418,
+          "Upper_Bound_Pct": 25.37313432835821,
+          "Total_Orders": 166,
+          "Non_Compliant_Orders": 3,
+          "Data_Review_Orders": 64,
+          "Assignment_Review_Orders": 11,
+          "Any_Review_Orders": 77,
+          "Any_Review_Pct": 46.3855421686747,
+          "Quality_Improvement_Priority": false,
+          "Data_Quality_Priority": false,
+          "Compliance_Review_Priority": true,
+          "Recommended_Action": "Review non-compliant orders; Monitor operational performance"
+        },
+        {
+          "Supplier": "Gamma_Co",
+          "Evaluated_Orders": 99,
+          "Mean_Lead_Time": 10.16161616161616,
+          "Mean_Defect_Rate": 5.034057634772699,
+          "Mean_Savings_Pct": 7.852656672256292,
+          "Quality_Concern_Orders": 0,
+          "Order_Value": 6318313.03,
+          "Defective_Value_Proxy": 314281.1,
+          "Quality_Concern_Pct": 0.0,
+          "Coverage (%)": 81.81818181818183,
+          "Lower_Bound_Pct": 0.0,
+          "Upper_Bound_Pct": 18.181818181818183,
+          "Total_Orders": 143,
+          "Non_Compliant_Orders": 20,
+          "Data_Review_Orders": 44,
+          "Assignment_Review_Orders": 9,
+          "Any_Review_Orders": 67,
+          "Any_Review_Pct": 46.85314685314685,
+          "Quality_Improvement_Priority": false,
+          "Data_Quality_Priority": false,
+          "Compliance_Review_Priority": true,
+          "Recommended_Action": "Review non-compliant orders; Monitor operational performance"
+        }
+      ],
+      "final_project_scorecard": [
+        {
+          "Metric": "Original Purchase Orders",
+          "Result": "777"
+        },
+        {
+          "Metric": "Data-Quality Flagged Orders",
+          "Result": "320"
+        },
+        {
+          "Metric": "Data-Quality Flagged Orders (%)",
+          "Result": "41.184041184041185"
+        },
+        {
+          "Metric": "Performance-Evaluated Orders",
+          "Result": "457"
+        },
+        {
+          "Metric": "Performance-Not-Evaluated Orders",
+          "Result": "320"
+        },
+        {
+          "Metric": "Overall Performance Coverage (%)",
+          "Result": "58.815958815958815"
+        },
+        {
+          "Metric": "Conditional Performance Coverage (%)",
+          "Result": "72.1958925750395"
+        },
+        {
+          "Metric": "Selected Model",
+          "Result": "Robust KMeans k=8"
+        },
+        {
+          "Metric": "Number of Clusters",
+          "Result": "8"
+        },
+        {
+          "Metric": "Common-Space Silhouette",
+          "Result": "0.3276653491382582"
+        },
+        {
+          "Metric": "Native-Space Silhouette",
+          "Result": "0.32660210022499625"
+        },
+        {
+          "Metric": "Common-Space Davies-Bouldin",
+          "Result": "0.9279881006985666"
+        },
+        {
+          "Metric": "Common-Space Calinski-Harabasz",
+          "Result": "228.13207797415507"
+        },
+        {
+          "Metric": "Mean Held-Out Silhouette",
+          "Result": "0.304150224598365"
+        },
+        {
+          "Metric": "Mean Training-Reference ARI",
+          "Result": "0.9312528283926369"
+        },
+        {
+          "Metric": "Mean Held-Out Reference ARI",
+          "Result": "0.933350398025634"
+        },
+        {
+          "Metric": "PCA Explained Variance (%)",
+          "Result": "71.55902955030058"
+        },
+        {
+          "Metric": "Quality-Concern Orders",
+          "Result": "172"
+        },
+        {
+          "Metric": "Quality-Concern Orders (%)",
+          "Result": "37.63676148796499"
+        },
+        {
+          "Metric": "Quality-Concern Defective Units (%)",
+          "Result": "67.5836452801718"
+        },
+        {
+          "Metric": "Quality-Concern Defective Value Proxy (%)",
+          "Result": "66.81272641336754"
+        },
+        {
+          "Metric": "Mandatory Compliance Reviews",
+          "Result": "137"
+        },
+        {
+          "Metric": "Data-Quality Reviews",
+          "Result": "318"
+        },
+        {
+          "Metric": "Assignment Reviews",
+          "Result": "51"
+        },
+        {
+          "Metric": "Unique Orders Requiring Review",
+          "Result": "433"
+        },
+        {
+          "Metric": "Unconditional Maintenance Orders",
+          "Result": "54"
+        },
+        {
+          "Metric": "Compliance-Overridden Maintenance Orders",
+          "Result": "4"
+        },
+        {
+          "Metric": "Cluster Ranking Exposure Capture at 30% Budget",
+          "Result": "52.60795919576594"
+        },
+        {
+          "Metric": "Direct Value Ranking Exposure Capture at 30% Budget",
+          "Result": "68.66784308742801"
+        }
+      ]
+    }
+  }
+}

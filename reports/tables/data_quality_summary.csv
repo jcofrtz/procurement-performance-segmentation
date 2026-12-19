@@ -1,0 +1,16 @@
+,Flagged Records,Percentage (%)
+Missing_Defective_Units,136,17.503217503217503
+Delivered_Without_Defect_Count,102,13.127413127413126
+Missing_Delivery_Date,87,11.196911196911197
+Pending_With_Delivery_Date,75,9.652509652509652
+Pending_With_Defect_Count,69,8.880308880308881
+Delivered_Without_Date,68,8.751608751608751
+Cancelled_With_Delivery_Date,55,7.078507078507079
+Cancelled_With_Defect_Count,54,6.94980694980695
+Negative_Lead_Time,1,0.1287001287001287
+Invalid_Defective_Units,0,0.0
+Duplicate_PO_ID,0,0.0
+Missing_Order_Date,0,0.0
+Invalid_Price,0,0.0
+Invalid_Quantity,0,0.0
+Invalid_Compliance,0,0.0

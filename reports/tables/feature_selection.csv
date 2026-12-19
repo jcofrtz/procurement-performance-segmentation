@@ -1,0 +1,11 @@
+Feature,Decision,Rationale
+Lead_Time_Days,Retain,Delivery performance
+Defect_Rate,Retain,Product quality performance
+Savings_Percentage,Retain,Commercial performance
+Compliance_Binary,Evaluate,Baseline ablation and independent governance
+Order_Value,Exclude,Business exposure rather than performance
+Savings_Amount,Exclude,Affected by order size
+Defective_Unit_Value_Proxy,Exclude,Business exposure assessment
+Supplier,Exclude,Avoid direct supplier-driven segmentation
+Item_Category,Exclude,Retain for subgroup auditing
+PO_ID,Exclude,Record identifier

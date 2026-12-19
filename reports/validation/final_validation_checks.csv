@@ -1,0 +1,11 @@
+Check,Passed
+Source dataset fingerprint unchanged,True
+All 777 original purchase orders retained,True
+Performance eligibility correctly preserved,True
+Eight clusters cover all evaluated orders,True
+Serialized model reproduces cluster assignments,True
+Serialized model reproduces segments and actions,True
+Compliance safeguards override performance actions,True
+Independent governance requirements preserved,True
+No unconditional maintenance with unresolved reviews,True
+Model configuration and governance metadata preserved,True

@@ -1,0 +1,136 @@
+{
+    "project_title": "Procurement Performance Segmentation and Data Quality Analysis",
+    "model_name": "Robust KMeans k=8",
+    "algorithm": "KMeans",
+    "scaler": "RobustScaler",
+    "features": [
+        "Lead_Time_Days",
+        "Defect_Rate",
+        "Savings_Percentage"
+    ],
+    "feature_definitions": {
+        "Lead_Time_Days": {
+            "definition": "Delivery_Date minus Order_Date",
+            "unit": "days",
+            "interpretation": "Elapsed delivery time, not contractual delay"
+        },
+        "Defect_Rate": {
+            "definition": "Defective_Units / Quantity * 100",
+            "unit": "percent",
+            "interpretation": "Recorded defective units relative to ordered quantity"
+        },
+        "Savings_Percentage": {
+            "definition": "(Unit_Price - Negotiated_Price) / Unit_Price * 100",
+            "unit": "percent",
+            "interpretation": "Negotiated price difference, not realized savings"
+        }
+    },
+    "n_clusters": 8,
+    "random_state": 42,
+    "n_init": 20,
+    "segment_mapping": {
+        "0": "Commercial Improvement",
+        "1": "Quality and Lead-Time Improvement",
+        "2": "Lead-Time Improvement",
+        "3": "Strong Operational Performance",
+        "4": "Quality and Commercial Improvement",
+        "5": "Multiple Performance Concerns",
+        "6": "Lead-Time and Commercial Improvement",
+        "7": "Quality Improvement"
+    },
+    "action_mapping": {
+        "0": "Lead-Time or Commercial Optimization",
+        "1": "Quality Improvement",
+        "2": "Lead-Time or Commercial Optimization",
+        "3": "Performance Maintenance",
+        "4": "Quality Improvement",
+        "5": "Quality Improvement",
+        "6": "Lead-Time or Commercial Optimization",
+        "7": "Quality Improvement"
+    },
+    "portfolio_medians": {
+        "Lead_Time_Days": 11.0,
+        "Defect_Rate": 5.176967776016904,
+        "Savings_Percentage": 7.375949932945919
+    },
+    "dataset_filename": "Procurement KPI Analysis Dataset.csv",
+    "dataset_sha256": "bf9a529c52cd7de254994a55d087f865d3aefc0ba66790e8ee43a26e7beb6e9c",
+    "training_records": 457,
+    "governance_config": {
+        "decision_precedence": [
+            "Mandatory Compliance Review",
+            "Compliance Verification",
+            "Data-Quality Review",
+            "Performance Not Evaluated",
+            "Performance Assignment Review",
+            "Operational Action"
+        ],
+        "compliance_assessment": {
+            "Yes": "Compliant",
+            "No": "Non-Compliant",
+            "Other or Missing": "Unverified"
+        },
+        "independent_review_flags": [
+            "Compliance_Review_Required",
+            "Compliance_Verification_Required",
+            "Data_Review_Required",
+            "Assignment_Review_Required"
+        ],
+        "data_review_rules": [
+            "Contextual data-quality flag",
+            "Incomplete performance data for relevant order",
+            "Relevant order excluded from performance evaluation"
+        ],
+        "contextual_quality_flags": [
+            "Missing_Order_Date",
+            "Duplicate_PO_ID",
+            "Invalid_Quantity",
+            "Invalid_Price",
+            "Invalid_Defective_Units",
+            "Invalid_Compliance",
+            "Negative_Lead_Time",
+            "Delivered_Without_Date",
+            "Delivered_Without_Defect_Count",
+            "Pending_With_Delivery_Date",
+            "Cancelled_With_Delivery_Date",
+            "Pending_With_Defect_Count",
+            "Cancelled_With_Defect_Count"
+        ],
+        "relevant_order_statuses": [
+            "Delivered",
+            "Partially Delivered"
+        ],
+        "missing_performance_policy": "Preserve missing assessment indicators; do not interpret unevaluated orders as satisfactory.",
+        "human_review_required": true,
+        "automatic_supplier_approval_authorized": false,
+        "automatic_supplier_rejection_authorized": false,
+        "production_deployment_validated": false
+    },
+    "uncertainty_config": {
+        "negative_silhouette_threshold": 0.0,
+        "assignment_margin_threshold": 0.1,
+        "centroid_distance_quantile": 0.95,
+        "centroid_distance_thresholds": {
+            "0": 0.6591645196193966,
+            "1": 0.7242912962164304,
+            "2": 0.6521373634641799,
+            "3": 0.5659319955061934,
+            "4": 0.7267035792561224,
+            "5": 0.735951442842599,
+            "6": 0.663780659071048,
+            "7": 0.7552176830954395
+        },
+        "review_rule": "Negative silhouette OR low assignment margin OR excessive assigned-centroid distance",
+        "threshold_interpretation": "Retrospective heuristic review triggers; not calibrated error probabilities.",
+        "standalone_uncertainty_inference_validated": false
+    },
+    "environment": {
+        "python": "3.13.9",
+        "numpy": "2.5.5",
+        "pandas": "2.3.3",
+        "scikit_learn": "1.7.2",
+        "joblib": "1.5.2"
+    },
+    "validation_scope": "Retrospective internal validation; no independent prospective validation.",
+    "intended_use": "Exploratory procurement performance diagnosis and human-supervised decision support."
+}
